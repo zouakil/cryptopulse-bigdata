@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">2. COLLECTE DES DONNÉES</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">2.1 Sources de Données et Méthodes de Collecte</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Quatre mécanismes complémentaires couvrent le temps réel, les publications officielles et l'historique long terme.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="sources-table" data-pptx-bounds="64 134 1152 510">
+    <rect x="64" y="134" width="1152" height="48" fill="#1E3A8A"/>
+    <text x="86" y="164" font-size="15" font-weight="bold" fill="#FFFFFF">Méthode</text>
+    <text x="276" y="164" font-size="15" font-weight="bold" fill="#FFFFFF">Sources exploitées</text>
+    <text x="680" y="164" font-size="15" font-weight="bold" fill="#FFFFFF">Données extraites</text>
+    <text x="980" y="164" font-size="15" font-weight="bold" fill="#FFFFFF">Utilité</text>
+
+    <rect x="64" y="182" width="1152" height="118" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="86" y="218" font-size="17" font-weight="bold" fill="#1E3A8A">1. API</text>
+    <text x="276" y="216" font-size="14" fill="#0F172A" font-weight="bold">Binance WS &amp; REST<tspan x="276" dy="22">FRED API (St. Louis Fed)</tspan><tspan x="276" dy="22">GDELT 2.0 (lastupdate)</tspan></text>
+    <text x="680" y="216" font-size="14" fill="#334155">Bougies 1m live &amp; 1s<tspan x="680" dy="22">18 séries macro + dates réelles</tspan><tspan x="680" dy="22">Mises à jour presse / 15 min</tspan></text>
+    <text x="980" y="216" font-size="14" fill="#334155">Suivi continu et<tspan x="980" dy="22">étude à la seconde</tspan><tspan x="980" dy="22">des annonces US</tspan></text>
+
+    <rect x="64" y="300" width="1152" height="110" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="86" y="336" font-size="17" font-weight="bold" fill="#D97706">2. Web Scraping</text>
+    <text x="276" y="334" font-size="14" font-weight="bold" fill="#0F172A">Site officiel Federal Reserve<tspan x="276" dy="22">(federalreserve.gov)</tspan></text>
+    <text x="680" y="334" font-size="14" fill="#334155">Calendrier complet des réunions<tspan x="680" dy="22">de décision de taux (FOMC)</tspan><tspan x="680" dy="22">avec heure exacte (14:00 NY)</tspan></text>
+    <text x="980" y="334" font-size="14" fill="#334155">Caler le moment exact<tspan x="980" dy="22">t = 0 en UTC avec</tspan><tspan x="980" dy="22">gestion heure d'été</tspan></text>
+
+    <rect x="64" y="410" width="1152" height="114" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="86" y="446" font-size="17" font-weight="bold" fill="#059669">3. Fichiers CSV</text>
+    <text x="276" y="444" font-size="14" font-weight="bold" fill="#0F172A">Archives data.binance.vision<tspan x="276" dy="22">Lots tabulés TSV GDELT (.zip)</tspan></text>
+    <text x="680" y="444" font-size="14" fill="#334155">Historique complet 1m depuis<tspan x="680" dy="22">août 2017 (13,07 M bougies)</tspan><tspan x="680" dy="22">Titres, URL et thèmes presse</tspan></text>
+    <text x="980" y="444" font-size="14" fill="#334155">Reconstruire 9 ans<tspan x="980" dy="22">d'historique et</tspan><tspan x="980" dy="22">rattraper les arrêts</tspan></text>
+
+    <rect x="64" y="524" width="1152" height="112" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="86" y="560" font-size="17" font-weight="bold" fill="#475569">4. Autres sources</text>
+    <text x="276" y="558" font-size="14" font-weight="bold" fill="#0F172A">Zone tampon Bronze locale<tspan x="276" dy="22">Référentiel d'annonces US</tspan></text>
+    <text x="680" y="558" font-size="14" fill="#334155">Sauvegardes brutes JSON/Parquet<tspan x="680" dy="22">533 annonces CPI / FOMC / NFP</tspan><tspan x="680" dy="22">/ PCE / PPI consolidées</tspan></text>
+    <text x="980" y="558" font-size="14" fill="#334155">Rejouer les données<tspan x="980" dy="22">sans dépendre</tspan><tspan x="980" dy="22">du réseau</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 2.1 Sources de données</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">06 / 17</text>
+  </g>
+</svg>

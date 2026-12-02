@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="cover" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="cover-header-bar" data-pptx-role="header" data-pptx-bounds="0 0 1280 12">
+    <rect x="0" y="0" width="1280" height="10" fill="#1E3A8A"/>
+  </g>
+
+  <g id="cover-eyebrow" data-pptx-bounds="90 120 720 34">
+    <text x="90" y="142" font-size="14" font-weight="bold" fill="#1E3A8A">PROJET BIG DATA &amp; ANALYSE DE DONNÉES</text>
+  </g>
+
+  <g id="cover-main-title" data-pptx-bounds="90 176 1080 185">
+    <text x="90" y="242" font-size="56" font-weight="bold" fill="#0F172A">CryptoPulse</text>
+    <text x="90" y="298" font-size="24" font-weight="bold" fill="#2563EB">Plateforme Big Data Temps Réel et Prévision du Risque Crypto</text>
+    <text x="90" y="344" font-size="16" fill="#475569">Croiser les cours seconde/minute, les annonces économiques américaines et la presse mondiale</text>
+  </g>
+
+  <g id="cover-rule" data-pptx-role="decoration" data-pptx-bounds="90 388 1100 4">
+    <line x1="90" y1="390" x2="1190" y2="390" stroke="#CBD5E1" stroke-width="1.5"/>
+  </g>
+
+  <g id="cover-kpis" data-pptx-bounds="90 422 1100 106">
+    <text x="90" y="454" font-size="28" font-weight="bold" fill="#0F172A">13,66 M</text>
+    <text x="90" y="482" font-size="14" fill="#475569">Documents stockés<tspan x="90" dy="20">(Binance 2017–2026)</tspan></text>
+
+    <line x1="360" y1="428" x2="360" y2="514" stroke="#E2E8F0"/>
+    <text x="400" y="454" font-size="28" font-weight="bold" fill="#0F172A">157 416</text>
+    <text x="400" y="482" font-size="14" fill="#475569">Titres notés par FinBERT<tspan x="400" dy="20">et 533 annonces US</tspan></text>
+
+    <line x1="700" y1="428" x2="700" y2="514" stroke="#E2E8F0"/>
+    <text x="740" y="454" font-size="28" font-weight="bold" fill="#0F172A">700 jours</text>
+    <text x="740" y="482" font-size="14" fill="#475569">Testés sans fuite du futur<tspan x="740" dy="20">(BTC · ETH · SOL)</tspan></text>
+  </g>
+
+  <g id="cover-footer-strip" data-pptx-role="footer" data-pptx-bounds="90 584 1100 84">
+    <rect x="90" y="584" width="1100" height="72" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="116" y="615" font-size="14" font-weight="bold" fill="#0F172A">Architecture : Kafka · Apache Spark · HDFS · MongoDB · Apache Airflow · Chronos-2 &amp; FinBERT · Streamlit</text>
+    <text x="116" y="639" font-size="13" fill="#64748B">Présentation académique — Collecte, Préparation, Traitement distribué, Orchestration et Résultats</text>
+  </g>
+</svg>

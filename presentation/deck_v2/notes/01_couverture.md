@@ -1,0 +1,2 @@
+Bonjour à tous. Je vais vous présenter **CryptoPulse**, un projet Big Data qui collecte et croise trois types de données très différentes sur Bitcoin, Ethereum et Solana : les cours seconde par seconde et minute par minute, les annonces économiques américaines et la presse mondiale.
+L'ensemble représente environ 13,66 millions de documents traités entre Kafka, Spark, HDFS et MongoDB, avec deux modèles locaux sur carte graphique pour mesurer le sentiment de la presse et encadrer le risque de marché.

@@ -1,0 +1,1 @@
+Nous suivrons un plan classique en cinq temps : le contexte général et l'architecture du système, puis la collecte des données sous Kafka, l'analyse et le stockage avec Spark et MongoDB, l'orchestration sous Airflow, et enfin les réponses chiffrées à nos questions de recherche ainsi que la conclusion.

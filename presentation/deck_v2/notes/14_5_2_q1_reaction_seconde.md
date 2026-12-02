@@ -1,0 +1,4 @@
+Deuxième question : **entre Bitcoin, Ethereum et Solana, quelle crypto réagit en premier ?**
+Avec des bougies d'une minute, on voyait `0 minute` d'écart ; nous sommes donc descendus à la **seconde exacte** sur `245` grandes annonces US.
+La courbe montre que la corrélation reste quasi nulle partout ailleurs et forme un pic unique exactement à **`lag = 0 seconde`** (`r = 0,64` entre BTC et ETH, `r = 0,56` entre BTC et SOL). Dès une seconde d'écart, la corrélation disparaît.
+Conclusion nette : aucune crypto ne part avant les autres — les algorithmes d'arbitrage alignent les trois cours dans la même seconde.

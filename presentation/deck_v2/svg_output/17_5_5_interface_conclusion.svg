@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="ending" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">5. RÉSULTATS ET CONCLUSION</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">5.5 Interface Finale et Conclusion Générale</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Restitution en langage clair pour un utilisateur non technique et bilan face aux enjeux de départ.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="end-left-ui" data-pptx-bounds="64 134 550 420">
+    <text x="64" y="164" font-size="18" font-weight="bold" fill="#1E3A8A">Une interface Web simple en 3 vues</text>
+
+    <text x="64" y="206" font-size="16" font-weight="bold" fill="#0F172A">1. Market Today (État du jour)</text>
+    <text x="64" y="232" font-size="14" fill="#334155">Tendance 200 j, activité actuelle et fréquences historiques<tspan x="64" dy="21">avec marge d'incertitude (mention : pas un conseil financier).</tspan></text>
+
+    <text x="64" y="302" font-size="16" font-weight="bold" fill="#0F172A">2. History &amp; AI Forecast (Fourchettes &amp; bilan)</text>
+    <text x="64" y="328" font-size="14" fill="#334155">Zone probable Chronos-2 affichée simplement, toujours face à<tspan x="64" dy="21">une règle naïve pour juger objectivement la précision réelle.</tspan></text>
+
+    <text x="64" y="398" font-size="16" font-weight="bold" fill="#0F172A">3. Economy &amp; News Impact (Annonces &amp; presse)</text>
+    <text x="64" y="424" font-size="14" fill="#334155">Réponses visuelles aux 3 questions marché et fil d'actualité<tspan x="64" dy="21">annoté par FinBERT en direct.</tspan></text>
+  </g>
+
+  <g id="end-div" data-pptx-role="decoration" data-pptx-bounds="638 138 4 410">
+    <line x1="640" y1="140" x2="640" y2="544" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="end-right-concl" data-pptx-bounds="668 134 548 420">
+    <text x="668" y="164" font-size="18" font-weight="bold" fill="#1E3A8A">Bilan face à la problématique</text>
+
+    <text x="668" y="206" font-size="16" font-weight="bold" fill="#059669">✓ Chaîne Big Data résiliente</text>
+    <text x="668" y="232" font-size="14" fill="#334155">13,66 M documents unifiés entre Kafka, Spark, HDFS et<tspan x="668" dy="21">MongoDB, orchestrés par Airflow avec rattrapage auto.</tspan></text>
+
+    <text x="668" y="302" font-size="16" font-weight="bold" fill="#059669">✓ Rigueur méthodologique vérifiée</text>
+    <text x="668" y="328" font-size="14" fill="#334155">Nettoyage strict des références, décalage réel des séries US,<tspan x="668" dy="21">embargo de 14 j et précision à la seconde pour Q1.</tspan></text>
+
+    <text x="668" y="398" font-size="16" font-weight="bold" fill="#059669">✓ Résultats honnêtes et utiles</text>
+    <text x="668" y="424" font-size="14" fill="#334155">Un seul modèle fiable pour encadrer les risques (13/14 chocs<tspan x="668" dy="21">sur BTC) plutôt que de sur-promettre sur le prix exact.</tspan></text>
+  </g>
+
+  <g id="end-qa-banner" data-pptx-bounds="64 574 1152 82">
+    <rect x="64" y="574" width="1152" height="78" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="640" y="608" text-anchor="middle" font-size="18" font-weight="bold" fill="#1E3A8A">Merci pour votre attention — Questions &amp; Démonstration</text>
+    <text x="640" y="634" text-anchor="middle" font-size="13" fill="#64748B">Pipeline actif en direct : Kafka · Spark · MongoDB · HDFS · Airflow · Chronos-2 &amp; FinBERT · Streamlit (:8501)</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 5.5 Conclusion</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">17 / 17</text>
+  </g>
+</svg>

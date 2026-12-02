@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">5. RÉSULTATS — SYNCHRONISATION À LA SECONDE (Q1)</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">5.2 Quelle crypto réagit en premier : BTC, ETH ou SOL ?</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Passage aux bougies de 1 seconde sur 245 annonces US (les bougies 1 minute ne suffisaient pas pour trancher).</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="q1-chart" data-pptx-bounds="64 134 756 446">
+    <image href="../images/fig_v2_2_q1_1s.png" x="64" y="138" width="756" height="438" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+
+  <g id="q1-answer" data-pptx-bounds="846 138 370 490">
+    <text x="846" y="172" font-size="18" font-weight="bold" fill="#1E3A8A">Réponse directe</text>
+    <line x1="846" y1="188" x2="1216" y2="188" stroke="#CBD5E1"/>
+
+    <rect x="846" y="210" width="370" height="96" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="846" y="210" width="5" height="96" fill="#DC2626"/>
+    <text x="866" y="242" font-size="17" font-weight="bold" fill="#0F172A">Aucune n'a d'avance :</text>
+    <text x="866" y="270" font-size="15" fill="#334155">BTC, ETH et SOL bougent<tspan x="866" dy="22">exactement à la même seconde.</tspan></text>
+
+    <text x="846" y="346" font-size="16" font-weight="bold" fill="#0F172A">Ce que prouve la courbe :</text>
+    <text x="846" y="376" font-size="14" fill="#334155">• Le pic de corrélation tombe pile<tspan x="846" dy="21">  à décalage = 0 s (r = 0,64 pour</tspan><tspan x="846" dy="21">  BTC–ETH et 0,56 pour BTC–SOL).</tspan></text>
+    <text x="846" y="458" font-size="14" fill="#334155">• Dès ±1 seconde d'écart, la<tspan x="846" dy="21">  corrélation retombe près de zéro.</tspan></text>
+    <text x="846" y="520" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Explication :</tspan> les robots d'arbitrage<tspan x="846" dy="21">  répercutent le choc instantanément</tspan><tspan x="846" dy="21">  d'un marché à l'autre.</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 5.2 Réaction à 1 seconde (Q1)</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">14 / 17</text>
+  </g>
+</svg>
