@@ -15,6 +15,7 @@ from src.dashboard.shared import (
     coin_name,
     coin_short,
     get_db,
+    kpi_card_html,
 )
 
 
@@ -115,20 +116,33 @@ def render_valuation_ai() -> None:
     # ---- Section 1: Historical Price Context ----
     st.subheader(f"Historical Price Context — {coin_name(symbol)}")
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("1-Year Price Position", f"{latest['price_pct_365d']:.0f}% of 1y range", delta=v_label)
-    k2.metric("Vs 200-Day Average", f"{vs_200:+.1f}%" if vs_200 is not None else "n/a", delta=h_label)
-    k3.metric("Below All-Time High", f"{dd:.1f}%" if pd.notna(dd) else "n/a")
+    k1.markdown(
+        kpi_card_html("1-Year Price Position", f"{latest['price_pct_365d']:.0f}% of 1y range", v_label, "#93C5FD"),
+        unsafe_allow_html=True,
+    )
+    k2.markdown(
+        kpi_card_html("Vs 200-Day Average", f"{vs_200:+.1f}%" if vs_200 is not None else "n/a", h_label, "#94A3B8"),
+        unsafe_allow_html=True,
+    )
+    k3.markdown(
+        kpi_card_html("Below All-Time High", f"{dd:.1f}%" if pd.notna(dd) else "n/a", "Current distance from record high"),
+        unsafe_allow_html=True,
+    )
     if odds:
         n_indep = int(odds.get("n_indep_30d") or max(1, round(odds["n_days"] / 30)))
         ci_pts = int(round((odds.get("ci95_30d") or 0.0) * 100))
         win30 = int(round(odds["win_rate_30d"] * 100))
-        k4.metric(
-            "Historical 30d Up-Rate",
-            f"{win30}% ± {ci_pts}%",
-            delta=f"{n_indep} indep. periods ({odds['n_days']} overlapping days)",
+        k4.markdown(
+            kpi_card_html(
+                "Historical 30d Up-Rate",
+                f"{win30}% ± {ci_pts}%",
+                f"{n_indep} independent 30d periods ({odds['n_days']} overlapping days)",
+                "#6EE7B7" if win30 >= 55 else "#CBD5E1",
+            ),
+            unsafe_allow_html=True,
         )
     else:
-        k4.metric("Historical 30d Up-Rate", "Building data")
+        k4.markdown(kpi_card_html("Historical 30d Up-Rate", "Building data"), unsafe_allow_html=True)
 
     fig_cycle = go.Figure()
     fig_cycle.add_trace(go.Scatter(x=df["date_dt"], y=df["close"], name="Price", line=dict(color="#3B82F6", width=2)))
@@ -207,12 +221,25 @@ def render_valuation_ai() -> None:
     a1, a2, a3, a4 = st.columns(4)
     if c_14d.get("forecast_points"):
         last_pt = c_14d["forecast_points"][-1]
-        a1.metric("AI 14-Day Median Estimate", f"${last_pt['p50']:,.2f}")
-        a2.metric("Expected 14-Day 80% Range", f"${last_pt['p10']:,.0f} – ${last_pt['p90']:,.0f}")
+        a1.markdown(
+            kpi_card_html("AI 14-Day Median Estimate", f"${last_pt['p50']:,.2f}", f"Latest close: ${c_14d['latest_close']:,.2f}"),
+            unsafe_allow_html=True,
+        )
+        a2.markdown(
+            kpi_card_html("Expected 14-Day 80% Range", f"${last_pt['p10']:,.0f} – ${last_pt['p90']:,.0f}", "10th to 90th percentile corridor"),
+            unsafe_allow_html=True,
+        )
     risk_lbl = str(c_14d.get("turbulence_risk", "Moderate"))
     up_prob = float(c_14d.get("up_prob_7d", 0.5)) * 100.0
-    a3.metric("7-Day Volatility Risk", f"{risk_lbl}", delta="Predicted swing regime")
-    a4.metric("7-Day Upside Odds (AI Band)", f"{up_prob:.0f}%", delta="Directional coin-flip uncertainty applies")
+    risk_clr = "#FCA5A5" if risk_lbl == "High" else ("#FDE68A" if risk_lbl == "Moderate" else "#6EE7B7")
+    a3.markdown(
+        kpi_card_html("7-Day Volatility Risk", risk_lbl, "Predicted swing regime vs history", risk_clr),
+        unsafe_allow_html=True,
+    )
+    a4.markdown(
+        kpi_card_html("7-Day Upside Odds (AI Band)", f"{up_prob:.0f}%", "Directional coin-flip uncertainty applies", "#93C5FD"),
+        unsafe_allow_html=True,
+    )
 
     fc1, fc2 = st.columns(2, gap="large")
     with fc1:
@@ -237,30 +264,42 @@ def render_valuation_ai() -> None:
     m1, m2, m3, m4 = st.columns(4)
     # 1. Price Corridor Reliability
     cov = (tr.get("p10_p90_coverage") or 0.0) * 100.0
-    m1.metric(
-        "Price Corridor Reliability",
-        f"{cov:.0f}% stayed inside zone",
-        delta="Target: 80% of real days",
+    m1.markdown(
+        kpi_card_html(
+            "Price Corridor Reliability",
+            f"{cov:.0f}% inside 80% zone",
+            f"Target: 80% across {tr.get('test_days_covered', n_win * 14)} unseen days",
+            "#6EE7B7" if cov >= 72 else "#FDE68A",
+        ),
+        unsafe_allow_html=True,
     )
 
     # 2. Average Dollar Error vs Naive Flat Guess
     mae_m = tr.get("mae_model")
     mae_n = tr.get("mae_naive")
     skill = float(tr.get("mae_skill_pct") or 0.0)
-    m2.metric(
-        "Price Error vs Simple Guess",
-        f"${mae_m:,.0f} avg error" if mae_m is not None else "n/a",
-        delta=f"{skill:+.1f}% vs flat guess (${mae_n:,.0f})" if mae_n else None,
+    m2.markdown(
+        kpi_card_html(
+            "Price Error vs Simple Guess",
+            f"${mae_m:,.0f} avg error" if mae_m is not None else "n/a",
+            f"{skill:+.1f}% vs flat guess (${mae_n:,.0f})" if mae_n else "",
+            "#FDE68A" if skill < 0 else "#6EE7B7",
+        ),
+        unsafe_allow_html=True,
     )
 
     # 3. Volatility / Turbulence Early Warning
     n_turb = int(tr.get("n_turbulent") or 0)
     n_caught = int(tr.get("n_caught") or 0)
     naive_caught = int(tr.get("naive_caught") or 0)
-    m3.metric(
-        "Turbulence Early Warning",
-        f"Caught {n_caught} / {n_turb} spikes",
-        delta=f"Naive caught {naive_caught} / {n_turb} ({tr.get('n_false_alarms', 0)} AI false alarms)",
+    m3.markdown(
+        kpi_card_html(
+            "Turbulence Early Warning",
+            f"Caught {n_caught} / {n_turb} spikes",
+            f"Naive caught {naive_caught} / {n_turb} ({tr.get('n_false_alarms', 0)} AI false alarms over {n_win} checks)",
+            "#6EE7B7" if n_caught > naive_caught else "#CBD5E1",
+        ),
+        unsafe_allow_html=True,
     )
 
     # 4. Direction Accuracy + Honest Statistical Edge Disclosure
@@ -268,11 +307,19 @@ def render_valuation_ai() -> None:
     ci_pct = (tr.get("dir_ci95") or 0.14) * 100.0
     naive_dir = (tr.get("naive_dir_rate") or 0.5) * 100.0
     has_edge = abs(dir_pct - 50.0) > ci_pct
-    edge_note = f"vs {naive_dir:.0f}% naive guess (clear edge)" if has_edge else f"vs {naive_dir:.0f}% naive (±{ci_pct:.0f}% coin-flip margin)"
-    m4.metric(
-        f"14d Direction Calls (N={n_win})",
-        f"{dir_pct:.0f}% accurate",
-        delta=edge_note,
+    edge_note = (
+        f"vs {naive_dir:.0f}% naive guess (statistically clear edge)"
+        if has_edge
+        else f"vs {naive_dir:.0f}% naive guess (±{ci_pct:.0f}% coin-flip margin — no clear directional edge)"
+    )
+    m4.markdown(
+        kpi_card_html(
+            f"14d Direction Calls (N={n_win})",
+            f"{dir_pct:.0f}% accurate",
+            edge_note,
+            "#6EE7B7" if has_edge else "#94A3B8",
+        ),
+        unsafe_allow_html=True,
     )
 
     if c_24h and c_24h.get("track_record", {}).get("windows"):
@@ -284,7 +331,7 @@ def render_valuation_ai() -> None:
             f"**{tr24['dir_hit_rate'] * 100:.0f}%** directional match."
         )
 
-    v_left, v_right = st.columns([1.35, 1.0], gap="large")
+    v_left, v_right = st.columns([1.45, 1.0], gap="large")
     with v_left:
         traj = c_14d.get("eval_trajectory")
         if traj:
@@ -309,4 +356,5 @@ def render_valuation_ai() -> None:
                 height=390,
                 show_legend=False,
             )
+            fig_drv.update_layout(margin=dict(l=150, r=18, t=72, b=40))
             st.plotly_chart(fig_drv, width="stretch")

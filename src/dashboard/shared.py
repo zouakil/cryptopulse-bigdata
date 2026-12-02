@@ -80,12 +80,12 @@ ACTIVITY_UI: dict[str, tuple[str, str, str]] = {
 }
 
 DRIVER_GROUP_LABELS: dict[str, str] = {
-    "price_technicals": "Price Trend, Momentum & Volatility (RSI, MACD, 200d)",
-    "market_regime": "Market Cycle & Historical Position",
-    "macro_fred_lagged": "Lagged US Macro & Liquidity (Rates, M2, VIX, DXY)",
-    "finbert_news": "FinBERT & GDELT News Sentiment",
-    "btc_cross_asset": "Bitcoin Market Leadership & Co-Movement",
-    "macro_calendar": "Upcoming Scheduled US Economic Releases",
+    "price_technicals": "Price Trend & Volatility",
+    "market_regime": "Market Cycle & Range",
+    "macro_fred_lagged": "US Macro & Liquidity (FRED)",
+    "finbert_news": "FinBERT & GDELT News",
+    "btc_cross_asset": "Bitcoin Co-Movement",
+    "macro_calendar": "US Economic Calendar",
 }
 
 TITLE_FILTER_REGEX: dict[str, str] = {
@@ -128,6 +128,18 @@ def pill_html(label: str, bg: str, fg: str) -> str:
         f'<span style="display:inline-block;background:{bg};color:{fg};'
         f'padding:3px 10px;border-radius:999px;font-weight:600;font-size:0.78rem;'
         f'letter-spacing:0.01em;margin-right:6px;">{label}</span>'
+    )
+
+
+def kpi_card_html(title: str, value: str, note: str = "", accent: str = "#94A3B8") -> str:
+    """Wrap-safe KPI card that never clips long investor context behind ellipses (...)."""
+    note_block = f'<div class="cp-kpi-note" style="color:{accent};">{note}</div>' if note else ""
+    return (
+        f'<div class="cp-kpi">'
+        f'<div class="cp-kpi-title">{title}</div>'
+        f'<div class="cp-kpi-val">{value}</div>'
+        f'{note_block}'
+        f'</div>'
     )
 
 
@@ -202,6 +214,20 @@ def inject_theme_css() -> None:
         .block-container {padding-top: 1.5rem; padding-bottom: 2.4rem; max-width: 1400px;}
         .block-container h2, .block-container h3 {margin-top: 1.3rem !important; margin-bottom: 0.75rem !important;}
         .stPlotlyChart {margin-top: 0.4rem; margin-bottom: 0.9rem;}
+        [data-testid="stMetricValue"], [data-testid="stMetricDelta"] > div {
+            white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+        }
+        .cp-kpi {
+            background: #131924;
+            border: 1px solid #1F2937;
+            border-radius: 12px;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            min-height: 110px;
+        }
+        .cp-kpi-title {font-size: 0.84rem; font-weight: 600; color: #94A3B8; margin-bottom: 6px; line-height: 1.25;}
+        .cp-kpi-val {font-size: 1.28rem; font-weight: 700; color: #F8FAFC; line-height: 1.25; white-space: normal; word-break: break-word;}
+        .cp-kpi-note {font-size: 0.79rem; margin-top: 7px; line-height: 1.35; white-space: normal; word-break: break-word;}
         .cp-card {
             background: #131924;
             border: 1px solid #1F2937;

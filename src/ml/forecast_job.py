@@ -463,7 +463,7 @@ def evaluate_purged_daily(
             "naive_false_alarms": int(naive_fp),
             "risk_auc": _safe_auc(ry, st["risk_score"]),
             "vol_thresh": round(st["vol_thresh"], 6),
-            "eval_trajectory": st["eval_trajectory"][-168:],  # Last 12 non-overlapping 14d blocks (168 days)
+            "eval_trajectory": st["eval_trajectory"],  # Full 50 non-overlapping 14d windows (~700 days)
         }
     return out
 
