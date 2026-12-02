@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="toc" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">SOMMAIRE</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">Plan de la Présentation</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Des questions sur les crypto-actifs et la presse jusqu'à l'architecture Big Data et aux résultats mesurés.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="toc-list" data-pptx-bounds="64 134 1152 518">
+    <text x="64" y="176" font-size="28" font-weight="bold" fill="#1E3A8A">1.</text>
+    <text x="128" y="170" font-size="20" font-weight="bold" fill="#0F172A">Contexte général du projet</text>
+    <text x="128" y="196" font-size="15" fill="#475569">Problématique marché/news et questions clés (Q1–Q3), solution proposée et architecture globale</text>
+    <text x="1216" y="176" text-anchor="end" font-size="14" font-weight="bold" fill="#64748B">Slides 03 – 05</text>
+    <line x1="64" y1="224" x2="1216" y2="224" stroke="#E2E8F0"/>
+
+    <text x="64" y="278" font-size="28" font-weight="bold" fill="#1E3A8A">2.</text>
+    <text x="128" y="272" font-size="20" font-weight="bold" fill="#0F172A">Collecte des données</text>
+    <text x="128" y="298" font-size="15" fill="#475569">Sources (API, Web Scraping, CSV), préparation, schéma cible et ingestion par topics Kafka</text>
+    <text x="1216" y="278" text-anchor="end" font-size="14" font-weight="bold" fill="#64748B">Slides 06 – 08</text>
+    <line x1="64" y1="326" x2="1216" y2="326" stroke="#E2E8F0"/>
+
+    <text x="64" y="380" font-size="28" font-weight="bold" fill="#1E3A8A">3.</text>
+    <text x="128" y="374" font-size="20" font-weight="bold" fill="#0F172A">Analyse des données (Spark &amp; MongoDB)</text>
+    <text x="128" y="400" font-size="15" fill="#475569">Unification des références, intégration multi-sources, calculs IA et stockage hybride</text>
+    <text x="1216" y="380" text-anchor="end" font-size="14" font-weight="bold" fill="#64748B">Slides 09 – 11</text>
+    <line x1="64" y1="428" x2="1216" y2="428" stroke="#E2E8F0"/>
+
+    <text x="64" y="482" font-size="28" font-weight="bold" fill="#1E3A8A">4.</text>
+    <text x="128" y="476" font-size="20" font-weight="bold" fill="#0F172A">Orchestration avec Airflow</text>
+    <text x="128" y="502" font-size="15" fill="#475569">Automatisation du DAG Collecte → Ingestion → Spark → MongoDB → Visualisation</text>
+    <text x="1216" y="482" text-anchor="end" font-size="14" font-weight="bold" fill="#64748B">Slide 12</text>
+    <line x1="64" y1="530" x2="1216" y2="530" stroke="#E2E8F0"/>
+
+    <text x="64" y="584" font-size="28" font-weight="bold" fill="#1E3A8A">5.</text>
+    <text x="128" y="578" font-size="20" font-weight="bold" fill="#0F172A">Résultats et conclusion</text>
+    <text x="128" y="604" font-size="15" fill="#475569">Réponses illustrées à chaque question (Q1, Q2, Q3, risque IA) et bilan final</text>
+    <text x="1216" y="584" text-anchor="end" font-size="14" font-weight="bold" fill="#64748B">Slides 13 – 17</text>
+    <line x1="64" y1="632" x2="1216" y2="632" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · Projet Big Data</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">02 / 17</text>
+  </g>
+</svg>

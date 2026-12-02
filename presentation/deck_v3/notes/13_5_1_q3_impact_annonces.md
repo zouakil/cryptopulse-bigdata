@@ -1,0 +1,3 @@
+Passons aux réponses chiffrées aux questions posées au début. Première question (`Q3`) : **quel est l'impact réel des annonces économiques américaines sur le volume échangé ?**
+Sur le graphique de gauche, dès la minute `t = 0` de la publication, la ligne de volume bondit verticalement par rapport aux jours normaux en pointillés gris, puis redescend progressivement en une quinzaine de minutes.
+À droite, on voit le classement exact sur Bitcoin : l'inflation (`CPI`) multiplie les échanges par **15,4 fois** la médiane, les décisions de taux de la Fed (`FOMC`) par **11,7 fois** et l'emploi (`NFP`) par **11,7 fois**, contre seulement `×4,4` lors d'une journée normale. Ce choc se vérifie que le marché soit haussier, baissier ou calme.

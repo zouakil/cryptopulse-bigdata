@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">2. COLLECTE DES DONNÉES</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">2.2 Préparation des Données et Schéma Cible</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Nettoyage, dédoublonnage, gestion des trous, normalisation horaire et format commun avant stockage.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="prep-left" data-pptx-bounds="64 132 544 516">
+    <text x="64" y="160" font-size="18" font-weight="bold" fill="#1E3A8A">Règles de préparation appliquées</text>
+
+    <text x="64" y="200" font-size="16" font-weight="bold" fill="#0F172A">1. Nettoyage</text>
+    <text x="64" y="226" font-size="14" fill="#334155">Rejet des lignes presse incomplètes, suppression du bruit<tspan x="64" dy="21">d'URL et contrôle des prix strictement positifs.</tspan></text>
+
+    <text x="64" y="294" font-size="16" font-weight="bold" fill="#0F172A">2. Suppression des doublons</text>
+    <text x="64" y="320" font-size="14" fill="#334155">Déduplication Spark et index uniques MongoDB sur chaque<tspan x="64" dy="21">couple (actif, horodatage) et chaque URL d'article.</tspan></text>
+
+    <text x="64" y="388" font-size="16" font-weight="bold" fill="#0F172A">3. Données manquantes</text>
+    <text x="64" y="414" font-size="14" fill="#334155">Détection des intervalles vides après coupure et comblement<tspan x="64" dy="21">automatique via archives CSV ou rejeu Kafka.</tspan></text>
+
+    <text x="64" y="482" font-size="16" font-weight="bold" fill="#0F172A">4. Normalisation temporelle</text>
+    <text x="64" y="508" font-size="14" fill="#334155">Conversion générale en UTC (avec heure d'été New York) et<tspan x="64" dy="21">décalage des séries FRED à leur date officielle de sortie.</tspan></text>
+  </g>
+
+  <g id="prep-div" data-pptx-role="decoration" data-pptx-bounds="628 134 4 510">
+    <line x1="630" y1="138" x2="630" y2="638" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="prep-right" data-pptx-bounds="656 132 560 516">
+    <text x="656" y="160" font-size="18" font-weight="bold" fill="#1E3A8A">Schéma normalisé des observations</text>
+
+    <rect x="656" y="186" width="560" height="40" fill="#1E3A8A"/>
+    <text x="674" y="211" font-size="14" font-weight="bold" fill="#FFFFFF">Champ</text>
+    <text x="820" y="211" font-size="14" font-weight="bold" fill="#FFFFFF">Type</text>
+    <text x="930" y="211" font-size="14" font-weight="bold" fill="#FFFFFF">Valeur type CryptoPulse</text>
+
+    <rect x="656" y="226" width="560" height="58" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="674" y="260" font-size="14" font-weight="bold" fill="#1E3A8A" font-family="Consolas, monospace">product_id</text>
+    <text x="820" y="260" font-size="14" fill="#334155">string</text>
+    <text x="930" y="260" font-size="14" fill="#0F172A">"BTCUSDT" (symbole unifié)</text>
+
+    <rect x="656" y="284" width="560" height="58" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="674" y="318" font-size="14" font-weight="bold" fill="#1E3A8A" font-family="Consolas, monospace">price</text>
+    <text x="820" y="318" font-size="14" fill="#334155">float64</text>
+    <text x="930" y="318" font-size="14" fill="#0F172A">59493.98 (clôture spot USD)</text>
+
+    <rect x="656" y="342" width="560" height="58" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="674" y="376" font-size="14" font-weight="bold" fill="#1E3A8A" font-family="Consolas, monospace">date_price</text>
+    <text x="820" y="376" font-size="14" fill="#334155">UTC ISO</text>
+    <text x="930" y="376" font-size="14" fill="#0F172A">"2026-12-02T20:21:00Z"</text>
+
+    <rect x="656" y="400" width="560" height="54" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="674" y="432" font-size="14" font-weight="bold" fill="#475569" font-family="Consolas, monospace">+ volume, finbert</text>
+    <text x="820" y="432" font-size="14" fill="#334155">float64</text>
+    <text x="930" y="432" font-size="14" fill="#334155">412.5 BTC · score presse [-1, +1]</text>
+
+    <rect x="656" y="480" width="560" height="140" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="674" y="510" font-size="14" font-weight="bold" fill="#0F172A">Exemple d'enregistrement propre :</text>
+    <text x="674" y="540" font-size="13" fill="#334155" font-family="Consolas, monospace">{ "product_id": "BTCUSDT",<tspan x="674" dy="22">  "price": 59493.98,</tspan><tspan x="674" dy="22">  "date_price": "2026-12-02T20:21:00Z",</tspan><tspan x="674" dy="22">  "volume": 412.50, "regime": "BEAR" }</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 2.2 Préparation des données</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">07 / 17</text>
+  </g>
+</svg>

@@ -1,0 +1,155 @@
+[
+  {
+    "slide_id": "S01",
+    "role": "hook",
+    "title": "CryptoPulse",
+    "message": "Comment les Annonces Économiques et la Presse Influencent la Crypto",
+    "visible_content": ["CryptoPulse", "245 chocs (1s)", "157 416 titres", "700 jours"],
+    "speaker_intent": "Présentation CryptoPulse sur comment annonces économiques américaines et actualité influencent Bitcoin Ethereum Solana avec 245 chocs 157 416 titres et 700 jours.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S02",
+    "role": "context",
+    "title": "Plan de la Présentation",
+    "message": "Des questions sur les crypto-actifs et la presse jusqu'aux résultats mesurés.",
+    "visible_content": ["Contexte général du projet", "Collecte des données", "Analyse des données", "Orchestration avec Airflow", "Résultats et conclusion"],
+    "speaker_intent": "Plan en cinq étapes : questions sur marché crypto annonces US presse, collecte Kafka, analyse Spark MongoDB, Airflow et réponses chiffrées.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S03",
+    "role": "tension",
+    "title": "1.1 Problématique : Crypto, Annonces Économiques et Presse",
+    "message": "Un marché continu 24h/24 secoué par les chiffres américains et le cycle médiatique.",
+    "visible_content": ["1. Trois questions marché à trancher", "2. Pièges entre news et économie", "3. Défi technique et utilisateur"],
+    "speaker_intent": "Problématique crypto 24h/24 annonces américaines CPI FOMC NFP, trois questions Q1 Q2 Q3, pièges Solana Beach chiffres retard, et défi 13 M bougies sans jargon.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S04",
+    "role": "method",
+    "title": "1.2 Solution Proposée : Croiser Prix, Économie et Actualités",
+    "message": "Une chaîne Big Data qui répond à chaque question en éliminant les biais.",
+    "visible_content": ["Comment CryptoPulse répond au problème", "Objectifs visés", "Données collectées"],
+    "speaker_intent": "Solution CryptoPulse croisant seconde Q1 minute Q3 et 15 minutes GDELT Q2, filtres faux noms FinBERT GPU, séries FRED décalées et Chronos-2.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S05",
+    "role": "method",
+    "title": "1.3 Architecture Globale de la Solution",
+    "message": "Circulation des données entre les 5 couches du pipeline Big Data.",
+    "visible_content": ["1. SOURCES", "2. COLLECTE & KAFKA", "3. SPARK & IA GPU", "4. STOCKAGE & DAG", "5. VISUALISATION"],
+    "speaker_intent": "Cinq couches de gauche à droite : sources, topics Apache Kafka, Spark Streaming, HDFS MongoDB Airflow et Streamlit.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S06",
+    "role": "method",
+    "title": "2.1 Sources de Données et Méthodes de Collecte",
+    "message": "API, Web Scraping, Fichiers CSV et autres sources.",
+    "visible_content": ["1. API", "2. Web Scraping", "3. Fichiers CSV", "4. Autres sources"],
+    "speaker_intent": "API Binance FRED GDELT, Web Scraping BeautifulSoup4 federalreserve.gov FOMC, fichiers CSV Binance et zone Bronze.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S07",
+    "role": "method",
+    "title": "2.2 Préparation des Données et Schéma Cible",
+    "message": "Nettoyage, doublons, données manquantes, UTC et product_id price date_price.",
+    "visible_content": ["Nettoyage", "Suppression des doublons", "product_id", "price", "date_price"],
+    "speaker_intent": "Quatre étapes de préparation et schéma normalisé product_id price date_price en heure UTC.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S08",
+    "role": "method",
+    "title": "2.3 Ingestion des Données avec Apache Kafka",
+    "message": "Topics price, news, annonces et transfert vers MongoDB et HDFS.",
+    "visible_content": ["price", "news", "annonces", "Spark Streaming"],
+    "speaker_intent": "Kafka acks=all, topics price news annonces et consommation Spark Streaming vers MongoDB HDFS.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S09",
+    "role": "proof",
+    "title": "3.1 Unification des Produits et Élimination des Références",
+    "message": "Dell XPS 9000 vs Dell XPS 2000 et unification Binance GDELT.",
+    "visible_content": ["Dell XPS 9000", "Dell XPS 2000", "Solana Beach", "BTCUSDT"],
+    "speaker_intent": "Exemple Dell XPS 9000 et Dell XPS 2000 puis unification BTCUSDT ETHUSDT SOLUSDT en excluant Solana Beach et together.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S10",
+    "role": "method",
+    "title": "3.2 Intégration Multi-Sources et Agrégations",
+    "message": "Spark batch, notation FinBERT 157 416 titres et Chronos-2 LoRA.",
+    "visible_content": ["Jointure temporelle", "FinBERT", "Chronos-2 LoRA"],
+    "speaker_intent": "Jointure UTC Spark, barres horaires journalières, FinBERT 157 416 titres et Chronos-2 embargo 14 jours.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S11",
+    "role": "proof",
+    "title": "3.3 Stockage des Résultats (MongoDB & HDFS)",
+    "message": "16 collections MongoDB et 3 395 fichiers Parquet HDFS.",
+    "visible_content": ["13 444 438", "185 989", "34 275", "3 395 fichiers Parquet"],
+    "speaker_intent": "16 collections MongoDB en moins de 20 millisecondes et 3 395 fichiers Parquet HDFS pour Spark.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S12",
+    "role": "method",
+    "title": "4. Orchestration par Apache Airflow",
+    "message": "Collecte → Ingestion → Spark → MongoDB → Visualisation.",
+    "visible_content": ["1. Collecte", "2. Ingestion", "3. Spark", "4. MongoDB", "5. Visualisation"],
+    "speaker_intent": "DAG cryptopulse_medallion_pipeline toutes les 6 heures du conteneur Airflow port 8080 et start.ps1.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S13",
+    "role": "proof",
+    "title": "5.1 Quel est l'impact des annonces US sur le marché ?",
+    "message": "Choc immédiat sur les échanges dès t = 0 min : CPI ×15,4, FOMC ×11,7, NFP ×11,7.",
+    "visible_content": ["CPI ×15,4", "FOMC ×11,7", "NFP ×11,7"],
+    "speaker_intent": "Volumes CPI 15,4 fois FOMC 11,7 fois et NFP 11,7 fois vs jours normaux à t=0 avant reflux en quinze minutes.",
+    "media": {"image": {"needed": true, "kind": "chart-png"}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S14",
+    "role": "proof",
+    "title": "5.2 Quelle crypto réagit en premier : BTC, ETH ou SOL ?",
+    "message": "Aucune n'a d'avance à 1 seconde : pic exact à 0 s (r = 0,64 et 0,56).",
+    "visible_content": ["Aucune n'a d'avance", "décalage = 0 s"],
+    "speaker_intent": "Corrélation à 1 seconde sur 245 annonces avec pic exact à lag 0 seconde par arbitrage instantané.",
+    "media": {"image": {"needed": true, "kind": "chart-png"}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S15",
+    "role": "proof",
+    "title": "5.3 La presse anticipe-t-elle le marché ou réagit-elle après ?",
+    "message": "La presse suit le mouvement des prix (+45 à +60 minutes).",
+    "visible_content": ["La presse suit le mouvement des prix", "pic à +60 min*"],
+    "speaker_intent": "Volatilité rouge à t=0 et articles bleus avec corrélation décalée maximale à +60 minutes incluant 15 minutes GDELT.",
+    "media": {"image": {"needed": true, "kind": "chart-png"}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S16",
+    "role": "proof",
+    "title": "5.4 Que prédit vraiment l'IA sur 700 jours jamais vus ?",
+    "message": "Couloirs fiables (76–79 %) et 13/14 chocs sur BTC ; direction proche du hasard.",
+    "visible_content": ["76–79 %", "13/14 sur BTC", "58 % ± 14 %"],
+    "speaker_intent": "Couloir 80 % fiable sur 700 jours, capture 13 semaines sur 14 sur BTC vs 2/14 et limites honnêtes sur la direction.",
+    "media": {"image": {"needed": true, "kind": "chart-png"}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S17",
+    "role": "takeaway",
+    "title": "5.5 Interface Finale et Conclusion Générale",
+    "message": "Interface Streamlit simple et réponses concrètes aux questions de départ.",
+    "visible_content": ["Market Today", "History & AI Forecast", "Economy & News Impact", "Bilan face à nos questions de départ"],
+    "speaker_intent": "Onglets Streamlit Market Today History AI Forecast Economy News Impact et conclusion sur CPI 15,4, 0s BTC ETH SOL, presse +60 min et 13/14 semaines agitées.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  }
+]

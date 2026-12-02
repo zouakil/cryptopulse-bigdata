@@ -1,0 +1,4 @@
+Quatrième question : **que prédit vraiment notre modèle Chronos-2 enrichi par FinBERT sur `700` jours jamais vus ?**
+À gauche, la courbe verte du prix réel Bitcoin reste à **`76,0 %`** à l'intérieur du couloir de probabilité à `80 %` prévu par l'IA (`78,7 %` sur ETH, `75,6 %` sur SOL) : la mesure d'incertitude est bien calibrée.
+À droite, sur l'alerte précoce des semaines agitées, l'IA capture **`13` semaines sur `14`** sur Bitcoin (`AUC = 0,72`) contre seulement `2/14` si l'on se contente de reconduire le régime du jour.
+En revanche — et c'est une limite assumée honnêtement — sur la simple direction hausse/baisse à 14 jours (`58 % ± 14 %`) ou l'erreur moyenne en dollars, le modèle ne bat pas une règle naïve : son utilité réelle est la gestion du **risque** et des fourchettes.

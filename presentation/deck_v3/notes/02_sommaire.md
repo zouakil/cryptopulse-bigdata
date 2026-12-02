@@ -1,0 +1,1 @@
+Voici notre fil conducteur en cinq étapes : nous partons d'abord des questions posées sur le marché crypto, les annonces US et la presse (Contexte), puis nous voyons comment les données sont collectées sous Kafka, unifiées et analysées sous Spark et MongoDB, orchestrées par Airflow, et enfin quelles réponses chiffrées ressortent de nos graphiques.
