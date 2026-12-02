@@ -1,0 +1,335 @@
+name: cryptopulse
+
+# Sprint 0 stack: Zookeeper + Kafka + Kafka UI + MongoDB
+# Later sprints add: Spark, HDFS (namenode + datanode), Airflow.
+#
+# Two ways to reach Kafka:
+#   - from your Windows host (Python venv):  localhost:9092
+#   - from other containers (Spark, Airflow): kafka:29092
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: zookeeper
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      KAFKA_HEAP_OPTS: "-Xms256M -Xmx256M"
+    volumes:
+      - zk-data:/var/lib/zookeeper/data
+      - zk-log:/var/lib/zookeeper/log
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      # single broker -> replication factor 1 everywhere
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # topics are created explicitly (price, news, annonces)
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_HEAP_OPTS: "-Xms512M -Xmx512M"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    container_name: kafka-ui
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      # 8081 on the host, because Airflow will use 8080 later
+      - "8081:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"   # local development only, no authentication
+    volumes:
+      - mongo-data:/data/db
+
+  # HDFS (Hadoop file system): long-term storage of the raw history (Parquet files).
+  # Web UI: http://localhost:9870
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: namenode
+    hostname: namenode
+    user: root
+    command: ["hdfs", "namenode"]
+    restart: unless-stopped
+    ports:
+      - "9870:9870"
+    env_file:
+      - ./hadoop.env
+    environment:
+      # the image formats the namenode only if this folder does not exist yet
+      ENSURE_NAMENODE_DIR: /hadoop/dfs/name
+    volumes:
+      - hdfs-nn:/hadoop/dfs
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    container_name: datanode
+    hostname: datanode
+    user: root
+    command: ["hdfs", "datanode"]
+    restart: unless-stopped
+    depends_on:
+      - namenode
+    env_file:
+      - ./hadoop.env
+    volumes:
+      - hdfs-dn:/hadoop/dfs
+
+  # Spark consumer 1: Kafka topic `price` -> MongoDB `prix_crypto` (Sprint 1)
+  # Runs Spark in local mode inside one container (no master/worker needed yet).
+  consumer-price:
+    build: ./docker/spark
+    container_name: consumer-price
+    depends_on:
+      - kafka
+      - mongodb
+    restart: on-failure    # retries if Kafka is not ready yet; a normal stop stays stopped
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      KAFKA_TOPIC_PRICE: price
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      CHECKPOINT_DIR: /checkpoints/price
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - spark-checkpoints:/checkpoints
+      - spark-ivy:/tmp/.ivy
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 1g
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/consumers/consumer_price.py
+
+  # Spark batch: z-score baseline (Sprint 2). Not started by `docker compose up`;
+  # run it on demand with:  docker compose run --rm batch-baseline
+  batch-baseline:
+    build: ./docker/spark
+    container_name: batch-baseline
+    profiles: ["batch"]
+    depends_on:
+      - mongodb
+      - namenode
+      - datanode
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      HDFS_URI: hdfs://namenode:8020
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - spark-ivy:/tmp/.ivy
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 4g
+      - --packages
+      - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/batch/baseline_job.py
+    command:
+      - --days
+      - "30"
+
+  # Spark batch: recompute live_metrics from stored candles (catch-up / replay).
+  batch-metrics:
+    build: ./docker/spark
+    container_name: batch-metrics
+    profiles: ["batch"]
+    depends_on:
+      - mongodb
+      - namenode
+      - datanode
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      HDFS_URI: hdfs://namenode:8020
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - spark-ivy:/tmp/.ivy
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 4g
+      - --packages
+      - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/batch/metrics_job.py
+    command:
+      - --days
+      - "30"
+
+  # Spark batch: export the candle history from MongoDB to HDFS Silver Parquet.
+  batch-archive:
+    build: ./docker/spark
+    container_name: batch-archive
+    profiles: ["batch"]
+    depends_on:
+      - mongodb
+      - namenode
+      - datanode
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      HDFS_URI: hdfs://namenode:8020
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - spark-ivy:/tmp/.ivy
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 4g
+      - --packages
+      - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/batch/archive_job.py
+    command:
+      - --days
+      - "3650"
+
+  # Spark batch: Silver 1h and 1d candles resampled from Silver 1m klines + macro/news Silver sync
+  batch-resample:
+    build: ./docker/spark
+    container_name: batch-resample
+    profiles: ["batch"]
+    depends_on:
+      - mongodb
+      - namenode
+      - datanode
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      HDFS_URI: hdfs://namenode:8020
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - spark-ivy:/tmp/.ivy
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 4g
+      - --packages
+      - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/batch/silver_resample_job.py
+
+  # Spark batch: Gold Market Health, Regimes & Empirical Valuation Odds
+  batch-regime:
+    build: ./docker/spark
+    container_name: batch-regime
+    profiles: ["batch"]
+    depends_on:
+      - mongodb
+      - namenode
+      - datanode
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      HDFS_URI: hdfs://namenode:8020
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - spark-ivy:/tmp/.ivy
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 4g
+      - --packages
+      - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/batch/regime_job.py
+
+  # Spark batch: Gold Q3/Q1/Q2 Event Studies (Macro reaction, Crypto lag, Press lead/lag)
+  batch-event-study:
+    build: ./docker/spark
+    container_name: batch-event-study
+    profiles: ["batch"]
+    depends_on:
+      - mongodb
+      - namenode
+      - datanode
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: cryptopulse
+      HDFS_URI: hdfs://namenode:8020
+      SPARK_SUBMIT_OPTS: -Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - spark-ivy:/tmp/.ivy
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 4g
+      - --packages
+      - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy
+      - /app/src/batch/event_study_job.py
+
+volumes:
+  zk-data:
+  zk-log:
+  kafka-data:
+  mongo-data:
+  spark-checkpoints:
+  spark-ivy:
+  hdfs-nn:
+  hdfs-dn:
