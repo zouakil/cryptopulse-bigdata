@@ -88,8 +88,10 @@ def build_plan(db, now: datetime, force_full: bool = False, force_analytics: boo
     # Check timestamps of Silver/Gold/News/Macro artifacts
     d1_doc = db["prix_crypto_1d"].find_one({}, {"_id": 0, "updated_at": 1}, sort=[("updated_at", -1)])
     reg_doc = db["market_regimes"].find_one({}, {"_id": 0, "date": 1, "updated_at": 1}, sort=[("date", -1)])
-    fc_doc = db["forecasts"].find_one({"model": "ensemble_ml"}, {"_id": 0, "latest_date": 1, "updated_at": 1}, sort=[("updated_at", -1)])
+    fc_doc = db["forecasts"].find_one({"model": "chronos2", "horizon": "14d"}, {"_id": 0, "latest_date": 1, "updated_at": 1}, sort=[("updated_at", -1)])
     es_doc = db["event_studies"].find_one({}, {"_id": 0, "updated_at": 1}, sort=[("updated_at", -1)])
+    q1_1s_cnt = db["event_studies_1s"].count_documents({})
+    unscored_news = db["news_articles"].count_documents({"finbert_score": {"$exists": False}})
     news_doc = db["news_timeline"].find_one({}, {"_id": 0, "timestamp": 1}, sort=[("timestamp", -1)])
     macro_d_doc = db["macro_daily"].find_one({}, {"_id": 0, "updated_at": 1}, sort=[("updated_at", -1)])
     last_macro_ev = db["macro_events"].find_one({"t0_utc": {"$lte": now}}, {"_id": 0, "t0_utc": 1}, sort=[("t0_utc", -1)])
@@ -115,6 +117,8 @@ def build_plan(db, now: datetime, force_full: bool = False, force_analytics: boo
 
     need_macro = force_analytics or (macro_age_hrs >= 4.0) or (pre_gap_days >= 1)
     need_news = force_analytics or (news_age_min >= 20.0) or (pre_gap_days >= 1)
+    need_finbert = bool(force_analytics or need_news or unscored_news > 0)
+    need_q1_1s = bool(force_analytics or q1_1s_cnt == 0 or (last_ev_t0 is not None and es_updated is not None and last_ev_t0 > es_updated))
 
     gap_days = max(pre_gap_days, int(math.ceil(live_behind_price_min / 1440.0)))
     was_offline_notably = (pre_price_hrs >= 1.0) or (pre_live_hrs >= 1.0) or bulk_used or (replayed_candles >= 180)
@@ -153,6 +157,8 @@ def build_plan(db, now: datetime, force_full: bool = False, force_analytics: boo
         "bulk_used": bulk_used,
         "need_macro": need_macro,
         "need_news": need_news,
+        "need_finbert": need_finbert,
+        "need_q1_1s": need_q1_1s,
         "need_archive_days": need_archive_days,
         "need_baseline": need_baseline,
         "need_metrics_days": need_metrics_days,

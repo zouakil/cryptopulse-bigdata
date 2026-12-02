@@ -1,4 +1,4 @@
-"""Gold ML Job: Chronos-Bolt zero-shot fan charts + PyTorch Bi-LSTM (GPU) + LightGBM + SHAP."""
+"""Gold Unified AI Job: Multivariate Chronos-2 (LoRA GPU + Lagged FRED + FinBERT + Regimes)."""
 from __future__ import annotations
 
 import argparse
@@ -6,8 +6,8 @@ import gc
 import logging
 import math
 import os
-import subprocess
 import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -15,14 +15,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import torch
-import torch.nn as nn
-import lightgbm as lgb
-import shap
+from chronos import BaseChronosPipeline
+from chronos.chronos2.preprocess import from_data_frame
 from dotenv import load_dotenv
 from pymongo import ASCENDING, MongoClient, UpdateOne
-from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score
-from sklearn.preprocessing import StandardScaler
-from torch.utils.data import DataLoader, TensorDataset
+from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.common.hdfs_bronze import save_gold_json  # noqa: E402
@@ -32,42 +29,52 @@ load_dotenv()
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.getenv("MONGO_DB", "cryptopulse")
 SYMBOLS = [s.strip().upper() for s in os.getenv("SYMBOLS", "btcusdt,ethusdt,solusdt").split(",") if s.strip()]
+CHRONOS2_MODEL = os.getenv("CHRONOS2_MODEL", "amazon/chronos-2")
 SPLIT_DATE = os.getenv("ML_SPLIT_DATE", "2025-01-01")
-SEQ_LEN = 30
+EMBARGO_DAYS = 14
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("forecast_job")
 
+KNOWN_FUT_COLS = ["day_of_week", "is_weekend", "is_scheduled_macro_day"]
 
-class AttentionBiLSTM(nn.Module):
-    """Bidirectional LSTM with temporal self-attention for multi-task 7d stress & direction."""
+DRIVER_GROUPS: dict[str, list[str]] = {
+    "price_technicals": [
+        "ret_1d", "ret_3d", "ret_7d", "ret_30d", "rsi_14", "macd_hist",
+        "bb_pos", "atr_pct", "realized_vol", "close_to_sma50", "mayer_multiple",
+        "price_pct_365d", "drawdown_ath_pct", "volume_z_30d",
+    ],
+    "market_regime": ["regime_ord", "health_ord", "val_ord"],
+    "macro_fred_lagged": [
+        "dff_val", "dff_chg_30d", "t10y2y_val", "cpi_chg_30d",
+        "vix_val", "vix_chg_7d", "dxy_val", "dxy_chg_30d",
+        "hy_spread_val", "dgs10_val", "dgs2_val", "m2_chg_30d", "walcl_chg_30d",
+    ],
+    "finbert_news": [
+        "coin_finbert", "coin_finbert_7d", "macro_finbert", "macro_finbert_7d",
+        "news_articles_7d", "news_tone_7d", "macro_news_tone_7d",
+    ],
+    "btc_cross_asset": ["btc_ret_1d", "btc_ret_7d", "btc_vol_z_30d"],
+}
 
-    def __init__(self, n_features: int, hidden: int = 64):
-        super().__init__()
-        # Avoid cuDNN internal RNN dropout on Windows CUDA (causes 0xC0000409 on process exit); apply nn.Dropout explicitly.
-        self.lstm = nn.LSTM(
-            input_size=n_features,
-            hidden_size=hidden,
-            num_layers=2,
-            batch_first=True,
-            dropout=0.0,
-            bidirectional=True,
-        )
-        self.lstm_drop = nn.Dropout(0.2)
-        self.attn = nn.Linear(hidden * 2, 1)
-        self.head = nn.Sequential(
-            nn.Linear(hidden * 2, 64),
-            nn.ReLU(),
-            nn.Dropout(0.2),
-            nn.Linear(64, 2),
-        )
+ALL_PAST_COV_COLS = [c for cols in DRIVER_GROUPS.values() for c in cols]
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        seq_out, _ = self.lstm(x)                      # (B, T, 2H)
-        seq_out = self.lstm_drop(seq_out)
-        weights = torch.softmax(self.attn(seq_out), dim=1)
-        context = torch.sum(seq_out * weights, dim=1)  # (B, 2H)
-        return self.head(context)
+REGIME_ORD = {"Bear": -1.0, "Sideways": 0.0, "Bull": 1.0}
+HEALTH_ORD = {
+    "Panic / Capitulation": -2.0,
+    "High Stress": -1.5,
+    "Bear / Downtrend": -1.0,
+    "Neutral / Sideways": 0.0,
+    "Calm / Bull": 1.0,
+    "Euphoria / Overheated": 1.5,
+}
+VAL_ORD = {
+    "Deep Discount": -2.0,
+    "Cheap": -1.0,
+    "Fair Value": 0.0,
+    "Extended": 1.0,
+    "Overheated": 2.0,
+}
 
 
 def compute_rsi(series: pd.Series, period: int = 14) -> pd.Series:
@@ -78,303 +85,541 @@ def compute_rsi(series: pd.Series, period: int = 14) -> pd.Series:
     return 100.0 - (100.0 / (1.0 + rs))
 
 
-def build_feature_frame(db, symbol: str) -> pd.DataFrame:
-    """Assemble daily Binance + FRED + GDELT ML feature table for one symbol."""
-    reg_docs = list(db["market_regimes"].find({"symbol": symbol}, {"_id": 0}).sort("date", ASCENDING))
-    if not reg_docs:
-        return pd.DataFrame()
-    df = pd.DataFrame(reg_docs)
-    df["date_dt"] = pd.to_datetime(df["date"])
-    df = df.sort_values("date_dt").reset_index(drop=True)
+def build_multivariate_panel(db) -> tuple[pd.DataFrame, set[str]]:
+    """Build daily regular panel across all coins with point-in-time FRED lags & FinBERT sentiment."""
+    scheduled_macro_dates = {
+        d["event_date"]
+        for d in db["macro_events"].find({"is_unscheduled": {"$ne": True}}, {"_id": 0, "event_date": 1})
+        if d.get("event_date")
+    }
 
-    df["ret_1d"] = df["ret"].fillna(0.0)
-    df["ret_3d"] = df["close"].pct_change(3).fillna(0.0)
-    df["ret_7d"] = df["ret_7d"].fillna(0.0)
-    df["ret_30d"] = df["ret_30d"].fillna(0.0)
-    df["rsi_14"] = compute_rsi(df["close"]).fillna(50.0)
-    df["close_to_sma50"] = ((df["close"] / df["sma_50"]) - 1.0).fillna(0.0)
-    df["mayer_multiple"] = df["mayer_multiple"].fillna(1.0)
-    df["price_pct_365d"] = df["price_pct_365d"].fillna(50.0)
-    df["drawdown_ath_pct"] = df["drawdown_ath_pct"].fillna(0.0)
-    df["range_pct"] = ((df["high"] - df["low"]) / df["open"].replace(0.0, np.nan)).fillna(0.0)
-    df["dff_val"] = df["DFF"].ffill().bfill().fillna(0.0)
-    df["dff_chg_30d"] = df["dff_val"].diff(30).fillna(0.0)
-    df["t10y2y_val"] = df["T10Y2Y"].ffill().bfill().fillna(0.0)
-    df["cpi_val"] = df["CPIAUCSL"].ffill().bfill().fillna(0.0)
-    df["cpi_chg_30d"] = df["cpi_val"].pct_change(30).fillna(0.0)
-    df["vix_val"] = df["VIXCLS"].ffill().bfill().fillna(20.0) if "VIXCLS" in df.columns else 20.0
-    df["dxy_val"] = df["DTWEXBGS"].ffill().bfill().fillna(100.0) if "DTWEXBGS" in df.columns else 100.0
-    df["hy_spread_val"] = df["BAMLH0A0HYM2"].ffill().bfill().fillna(4.0) if "BAMLH0A0HYM2" in df.columns else 4.0
-    df["dgs10_val"] = df["DGS10"].ffill().bfill().fillna(3.5) if "DGS10" in df.columns else 3.5
-    walcl_s = df["WALCL"].ffill().bfill() if "WALCL" in df.columns else pd.Series(1.0, index=df.index)
-    df["walcl_chg_30d"] = walcl_s.pct_change(30).replace([np.inf, -np.inf], np.nan).fillna(0.0)
-    df["is_macro_flag"] = df["is_macro_day"].astype(float)
+    # Load FinBERT daily sentiment per coin/macro + GDELT article volume/tone
+    fin_docs = list(db["news_sentiment_daily"].find({}, {"_id": 0, "date": 1, "scope": 1, "finbert_mean": 1, "n_articles": 1}))
+    fin_map: dict[tuple[str, str], tuple[float, int]] = {}
+    for fd in fin_docs:
+        fin_map[(fd["date"], fd["scope"])] = (float(fd.get("finbert_mean", 0.0)), int(fd.get("n_articles", 0)))
 
-    # Daily aggregated GDELT news tone/count for both crypto and macro groups
-    news_docs = list(
+    tl_docs = list(
         db["news_timeline"].find(
-            {},
-            {"_id": 0, "query_group": 1, "timestamp": 1, "article_count": 1, "avg_tone": 1},
+            {}, {"_id": 0, "query_group": 1, "timestamp": 1, "article_count": 1, "avg_tone": 1}
         )
     )
-    if news_docs:
-        ndf = pd.DataFrame(news_docs)
+    tl_crypto_df = pd.DataFrame(columns=["date", "news_articles", "news_tone"])
+    tl_macro_df = pd.DataFrame(columns=["date", "macro_news_tone"])
+    if tl_docs:
+        ndf = pd.DataFrame(tl_docs)
         ndf["date"] = pd.to_datetime(ndf["timestamp"], utc=True).dt.strftime("%Y-%m-%d")
-        c_df = (
+        tl_crypto_df = (
             ndf[ndf["query_group"] == "crypto_reaction"]
             .groupby("date", as_index=False)
             .agg(news_articles=("article_count", "sum"), news_tone=("avg_tone", "mean"))
         )
-        m_df = (
+        tl_macro_df = (
             ndf[ndf["query_group"] == "macro_anticipation"]
             .groupby("date", as_index=False)
             .agg(macro_news_tone=("avg_tone", "mean"))
         )
-        df = df.merge(c_df, on="date", how="left").merge(m_df, on="date", how="left")
-    else:
-        df["news_articles"] = np.nan
-        df["news_tone"] = np.nan
-        df["macro_news_tone"] = np.nan
-    df["news_articles"] = df["news_articles"].fillna(0.0)
-    df["news_tone"] = df["news_tone"].fillna(0.0)
-    df["macro_news_tone"] = df["macro_news_tone"].fillna(0.0)
 
-    # Targets: next-7d stress regime & next-7d positive return
-    is_stress_day = df["market_health"].isin(["High Stress", "Panic / Capitulation"]).astype(int)
-    # Forward 7-day rolling max of stress flag (looking strictly ahead t+1..t+7)
-    fwd_stress = (
-        is_stress_day.shift(-1)
-        .rolling(window=7, min_periods=1)
-        .max()
-        .shift(-6)
+    frames: list[pd.DataFrame] = []
+    for sym in SYMBOLS:
+        reg_docs = list(db["market_regimes"].find({"symbol": sym}, {"_id": 0}).sort("date", ASCENDING))
+        if not reg_docs:
+            continue
+        raw = pd.DataFrame(reg_docs)
+        raw["timestamp"] = pd.to_datetime(raw["date"])
+        raw = raw.drop_duplicates(subset=["timestamp"]).sort_values("timestamp").set_index("timestamp")
+        full_idx = pd.date_range(raw.index.min(), raw.index.max(), freq="D")
+        df = raw.reindex(full_idx).ffill().reset_index().rename(columns={"index": "timestamp"})
+        df["date"] = df["timestamp"].dt.strftime("%Y-%m-%d")
+        df["item_id"] = sym
+
+        # Strict causal price/technical features (evaluated solely from data <= t)
+        df["close"] = df["close"].astype(float)
+        df["realized_vol"] = df["realized_vol"].fillna(0.01).astype(float).clip(lower=1e-4)
+        df["ret_1d"] = df["close"].pct_change().fillna(0.0)
+        df["ret_3d"] = df["close"].pct_change(3).fillna(0.0)
+        df["ret_7d"] = df["close"].pct_change(7).fillna(0.0)
+        df["ret_30d"] = df["close"].pct_change(30).fillna(0.0)
+        df["rsi_14"] = compute_rsi(df["close"]).fillna(50.0)
+
+        ema12 = df["close"].ewm(span=12, adjust=False).mean()
+        ema26 = df["close"].ewm(span=26, adjust=False).mean()
+        macd = (ema12 - ema26) / df["close"].replace(0.0, np.nan)
+        df["macd_hist"] = (macd - macd.ewm(span=9, adjust=False).mean()).fillna(0.0)
+
+        ma20 = df["close"].rolling(20).mean()
+        sd20 = df["close"].rolling(20).std().replace(0.0, np.nan)
+        df["bb_pos"] = ((df["close"] - ma20) / (2.0 * sd20)).clip(-3.0, 3.0).fillna(0.0)
+
+        daily_range = ((df["high"] - df["low"]) / df["open"].replace(0.0, np.nan)).fillna(0.0)
+        df["atr_pct"] = daily_range.rolling(14, min_periods=1).mean().fillna(0.0)
+        df["close_to_sma50"] = ((df["close"] / df["sma_50"]) - 1.0).fillna(0.0)
+        df["mayer_multiple"] = df["mayer_multiple"].fillna(1.0)
+        df["price_pct_365d"] = df["price_pct_365d"].fillna(50.0)
+        df["drawdown_ath_pct"] = df["drawdown_ath_pct"].fillna(0.0)
+        df["vol_z_30d"] = df["vol_z_30d"].fillna(0.0)
+        df["volume_z_30d"] = df["volume_z_30d"].fillna(0.0)
+
+        # Market state ordinals
+        df["regime_ord"] = df["regime"].map(REGIME_ORD).fillna(0.0)
+        df["health_ord"] = df["market_health"].map(HEALTH_ORD).fillna(0.0)
+        df["val_ord"] = df["valuation_label"].map(VAL_ORD).fillna(0.0)
+        df["is_stress_day"] = df["market_health"].isin(["High Stress", "Panic / Capitulation"]).astype(int)
+
+        # Point-in-time FRED macro features (already publication-lagged in market_regimes by regime_job)
+        df["dff_val"] = df["DFF"].ffill().bfill().fillna(0.0)
+        df["dff_chg_30d"] = df["dff_val"].diff(30).fillna(0.0)
+        df["t10y2y_val"] = df["T10Y2Y"].ffill().bfill().fillna(0.0)
+        cpi_s = df["CPIAUCSL"].ffill().bfill().replace(0.0, np.nan)
+        df["cpi_chg_30d"] = cpi_s.pct_change(30).fillna(0.0)
+        df["vix_val"] = df["VIXCLS"].ffill().bfill().fillna(20.0) if "VIXCLS" in df.columns else 20.0
+        df["vix_chg_7d"] = df["vix_val"].diff(7).fillna(0.0)
+        df["dxy_val"] = df["DTWEXBGS"].ffill().bfill().fillna(100.0) if "DTWEXBGS" in df.columns else 100.0
+        df["dxy_chg_30d"] = df["dxy_val"].pct_change(30).fillna(0.0)
+        df["hy_spread_val"] = df["BAMLH0A0HYM2"].ffill().bfill().fillna(4.0) if "BAMLH0A0HYM2" in df.columns else 4.0
+        df["dgs10_val"] = df["DGS10"].ffill().bfill().fillna(3.5) if "DGS10" in df.columns else 3.5
+        df["dgs2_val"] = df["DGS2"].ffill().bfill().fillna(3.5) if "DGS2" in df.columns else 3.5
+        m2_s = df["M2SL"].ffill().bfill().replace(0.0, np.nan) if "M2SL" in df.columns else pd.Series(1.0, index=df.index)
+        df["m2_chg_30d"] = m2_s.pct_change(30).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+        walcl_s = df["WALCL"].ffill().bfill().replace(0.0, np.nan) if "WALCL" in df.columns else pd.Series(1.0, index=df.index)
+        df["walcl_chg_30d"] = walcl_s.pct_change(30).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+
+        # News: FinBERT per coin + Macro FinBERT + GDELT timeline
+        df = df.merge(tl_crypto_df, on="date", how="left").merge(tl_macro_df, on="date", how="left")
+        df["news_articles_7d"] = df["news_articles"].fillna(0.0).rolling(7, min_periods=1).mean()
+        df["news_tone_7d"] = df["news_tone"].fillna(0.0).rolling(7, min_periods=1).mean()
+        df["macro_news_tone_7d"] = df["macro_news_tone"].fillna(0.0).rolling(7, min_periods=1).mean()
+
+        coin_fb = [
+            fin_map.get((d, sym), fin_map.get((d, "CRYPTO"), (0.0, 0)))[0]
+            for d in df["date"]
+        ]
+        macro_fb = [fin_map.get((d, "MACRO"), (0.0, 0))[0] for d in df["date"]]
+        df["coin_finbert"] = pd.Series(coin_fb, index=df.index).astype(float)
+        df["coin_finbert_7d"] = df["coin_finbert"].rolling(7, min_periods=1).mean()
+        df["macro_finbert"] = pd.Series(macro_fb, index=df.index).astype(float)
+        df["macro_finbert_7d"] = df["macro_finbert"].rolling(7, min_periods=1).mean()
+
+        # Known future calendar covariates
+        df["day_of_week"] = df["timestamp"].dt.day_of_week.astype(float)
+        df["is_weekend"] = (df["day_of_week"] >= 5).astype(float)
+        df["is_scheduled_macro_day"] = df["date"].isin(scheduled_macro_dates).astype(float)
+        frames.append(df)
+
+    panel = pd.concat(frames, ignore_index=True)
+
+    # Cross-asset BTC leadership covariates aligned on timestamp
+    btc_ref = panel[panel["item_id"] == "BTCUSDT"][["timestamp", "ret_1d", "ret_7d", "vol_z_30d"]].rename(
+        columns={"ret_1d": "btc_ret_1d", "ret_7d": "btc_ret_7d", "vol_z_30d": "btc_vol_z_30d"}
     )
-    df["target_stress_7d"] = fwd_stress
-    df["target_up_7d"] = np.where(df["fwd_ret_7d"].notna(), (df["fwd_ret_7d"] > 0).astype(float), np.nan)
-    return df
+    panel = panel.merge(btc_ref, on="timestamp", how="left")
+    for c in ("btc_ret_1d", "btc_ret_7d", "btc_vol_z_30d"):
+        panel[c] = panel[c].fillna(0.0)
 
-
-FEATURE_COLS = [
-    "ret_1d", "ret_3d", "ret_7d", "ret_30d",
-    "realized_vol", "vol_z_30d", "volume_z_30d", "range_pct",
-    "rsi_14", "close_to_sma50", "mayer_multiple", "price_pct_365d", "drawdown_ath_pct",
-    "dff_val", "dff_chg_30d", "t10y2y_val", "cpi_chg_30d", "is_macro_flag",
-    "vix_val", "dxy_val", "hy_spread_val", "dgs10_val", "walcl_chg_30d",
-    "news_articles", "news_tone", "macro_news_tone",
-]
-
-
-def safe_auc(y_true: np.ndarray, y_prob: np.ndarray) -> float | None:
-    if len(np.unique(y_true)) < 2:
-        return None
-    return round(float(roc_auc_score(y_true, y_prob)), 4)
-
-
-def conf_dict(y_true: np.ndarray, y_prob: np.ndarray, thresh: float = 0.5) -> dict[str, int]:
-    """Return 2x2 confusion matrix counts (tn, fp, fn, tp) against real outcomes."""
-    tn, fp, fn, tp = confusion_matrix(y_true, (y_prob >= thresh).astype(int), labels=[0, 1]).ravel()
-    return {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
-
-
-def train_and_evaluate_tabular_and_lstm(df: pd.DataFrame, device: str) -> dict[str, Any]:
-    """Walk-forward evaluation (< SPLIT_DATE train, >= SPLIT_DATE test) for LightGBM + Bi-LSTM."""
-    labeled = df.dropna(subset=["target_stress_7d", "target_up_7d"]).reset_index(drop=True)
-    train_mask = labeled["date"] < SPLIT_DATE
-    test_mask = labeled["date"] >= SPLIT_DATE
-    if train_mask.sum() < 200 or test_mask.sum() < 30:
-        return {"error": "insufficient rows for walk-forward split"}
-
-    X_train = labeled.loc[train_mask, FEATURE_COLS].to_numpy(dtype=np.float32)
-    X_test = labeled.loc[test_mask, FEATURE_COLS].to_numpy(dtype=np.float32)
-    y_stress_train = labeled.loc[train_mask, "target_stress_7d"].to_numpy(dtype=np.int64)
-    y_stress_test = labeled.loc[test_mask, "target_stress_7d"].to_numpy(dtype=np.int64)
-    y_up_train = labeled.loc[train_mask, "target_up_7d"].to_numpy(dtype=np.int64)
-    y_up_test = labeled.loc[test_mask, "target_up_7d"].to_numpy(dtype=np.int64)
-
-    # Latest feature row for live inference
-    X_latest = df[FEATURE_COLS].iloc[-1:].to_numpy(dtype=np.float32)
-
-    # ---- 1. LightGBM + SHAP ----
-    lgb_stress = lgb.LGBMClassifier(
-        n_estimators=200, learning_rate=0.04, num_leaves=15, subsample_for_bin=2000,
-        random_state=42, verbose=-1,
+    # Forward stress realization label used strictly during post-prediction evaluation (NEVER passed as input)
+    panel = panel.sort_values(["item_id", "timestamp"]).reset_index(drop=True)
+    panel["fwd_stress_7d"] = (
+        panel.groupby("item_id")["is_stress_day"]
+        .transform(lambda s: s.shift(-1).rolling(7, min_periods=1).max().shift(-6))
     )
-    lgb_stress.fit(X_train, y_stress_train)
-    p_stress_lgb = lgb_stress.predict_proba(X_test)[:, 1]
-    latest_stress_lgb = float(lgb_stress.predict_proba(X_latest)[0, 1])
-
-    lgb_up = lgb.LGBMClassifier(
-        n_estimators=200, learning_rate=0.04, num_leaves=15, subsample_for_bin=2000,
-        random_state=42, verbose=-1,
-    )
-    lgb_up.fit(X_train, y_up_train)
-    p_up_lgb = lgb_up.predict_proba(X_test)[:, 1]
-    latest_up_lgb = float(lgb_up.predict_proba(X_latest)[0, 1])
-
-    # SHAP feature importance for stress model
-    explainer = shap.TreeExplainer(lgb_stress)
-    shap_vals = explainer.shap_values(X_test)
-    if isinstance(shap_vals, list):
-        shap_vals = shap_vals[1]
-    mean_abs_shap = np.abs(shap_vals).mean(axis=0)
-    total_shap = float(mean_abs_shap.sum()) or 1.0
-    shap_top = sorted(
-        [
-            {"feature": col, "importance_pct": round(float(val) / total_shap * 100.0, 2)}
-            for col, val in zip(FEATURE_COLS, mean_abs_shap)
-        ],
-        key=lambda x: -x["importance_pct"],
-    )[:10]
-
-    # ---- 2. PyTorch Bi-LSTM + Attention ----
-    scaler = StandardScaler()
-    scaler.fit(X_train)
-    X_all_scaled = scaler.transform(df[FEATURE_COLS].to_numpy(dtype=np.float32))
-    X_lab_scaled = scaler.transform(labeled[FEATURE_COLS].to_numpy(dtype=np.float32))
-
-    seq_X, seq_y, seq_dates = [], [], []
-    for i in range(SEQ_LEN - 1, len(labeled)):
-        seq_X.append(X_lab_scaled[i - SEQ_LEN + 1 : i + 1])
-        seq_y.append([labeled.loc[i, "target_stress_7d"], labeled.loc[i, "target_up_7d"]])
-        seq_dates.append(labeled.loc[i, "date"])
-    seq_X_arr = np.asarray(seq_X, dtype=np.float32)
-    seq_y_arr = np.asarray(seq_y, dtype=np.float32)
-    seq_dates_arr = np.asarray(seq_dates)
-
-    tr_idx = seq_dates_arr < SPLIT_DATE
-    te_idx = seq_dates_arr >= SPLIT_DATE
-
-    torch.manual_seed(42)
-    model = AttentionBiLSTM(len(FEATURE_COLS), hidden=64).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
-    criterion = nn.BCEWithLogitsLoss()
-
-    ds = TensorDataset(torch.from_numpy(seq_X_arr[tr_idx]), torch.from_numpy(seq_y_arr[tr_idx]))
-    loader = DataLoader(ds, batch_size=64, shuffle=True)
-
-    model.train()
-    for _ in range(18):
-        for bx, by in loader:
-            bx, by = bx.to(device), by.to(device)
-            optimizer.zero_grad()
-            loss = criterion(model(bx), by)
-            loss.backward()
-            optimizer.step()
-
-    model.eval()
-    with torch.no_grad():
-        logits_test = model(torch.from_numpy(seq_X_arr[te_idx]).to(device))
-        probs_test = torch.sigmoid(logits_test).cpu().numpy()
-        seq_latest = torch.from_numpy(X_all_scaled[-SEQ_LEN:][None, ...]).to(device)
-        probs_latest = torch.sigmoid(model(seq_latest)).cpu().numpy()[0]
-
-    p_stress_lstm = probs_test[:, 0]
-    p_up_lstm = probs_test[:, 1]
-    y_te_stress = seq_y_arr[te_idx, 0].astype(int)
-    y_te_up = seq_y_arr[te_idx, 1].astype(int)
-
-    # Naive persistence baseline: yesterday's stress / 50% coin-flip direction
-    naive_stress_acc = float(accuracy_score(y_stress_test, labeled.loc[test_mask, "market_health"].isin(["High Stress", "Panic / Capitulation"]).to_numpy(dtype=int)))
-    majority_up = int(y_up_train.mean() >= 0.5)
-    naive_up_acc = float(accuracy_score(y_up_test, np.full_like(y_up_test, majority_up)))
-
-    return {
-        "split_date": SPLIT_DATE,
-        "train_days": int(train_mask.sum()),
-        "test_days": int(test_mask.sum()),
-        "latest_date": str(df["date"].iloc[-1]),
-        "latest_close": float(df["close"].iloc[-1]),
-        "lightgbm": {
-            "latest_prob_stress_7d": round(latest_stress_lgb, 4),
-            "latest_prob_up_7d": round(latest_up_lgb, 4),
-            "test_stress_auc": safe_auc(y_stress_test, p_stress_lgb),
-            "test_stress_acc": round(float(accuracy_score(y_stress_test, p_stress_lgb >= 0.5)), 4),
-            "stress_cm": conf_dict(y_stress_test, p_stress_lgb),
-            "test_up_auc": safe_auc(y_up_test, p_up_lgb),
-            "test_up_acc": round(float(accuracy_score(y_up_test, p_up_lgb >= 0.5)), 4),
-            "up_cm": conf_dict(y_up_test, p_up_lgb),
-            "shap_top_features": shap_top,
-        },
-        "bilstm_gpu": {
-            "device": device,
-            "latest_prob_stress_7d": round(float(probs_latest[0]), 4),
-            "latest_prob_up_7d": round(float(probs_latest[1]), 4),
-            "test_stress_auc": safe_auc(y_te_stress, p_stress_lstm),
-            "test_stress_acc": round(float(accuracy_score(y_te_stress, p_stress_lstm >= 0.5)), 4),
-            "stress_cm": conf_dict(y_te_stress, p_stress_lstm),
-            "test_up_auc": safe_auc(y_te_up, p_up_lstm),
-            "test_up_acc": round(float(accuracy_score(y_te_up, p_up_lstm >= 0.5)), 4),
-            "up_cm": conf_dict(y_te_up, p_up_lstm),
-        },
-        "naive_baseline": {
-            "test_stress_acc": round(naive_stress_acc, 4),
-            "test_up_acc": round(naive_up_acc, 4),
-        },
-    }
+    return panel, scheduled_macro_dates
 
 
-def run_chronos_forecast(
-    pipeline: Any,
-    series: np.ndarray,
-    timestamps: list[datetime],
-    step_delta: timedelta,
-    pred_len: int,
-) -> dict[str, Any]:
-    """Run zero-shot Chronos-Bolt quantile forecast + rolling backtest MAE vs naive persistence."""
-    ctx = torch.tensor(series[-512:], dtype=torch.float32)
-    q_tensor, mean_tensor = pipeline.predict_quantiles(
-        inputs=ctx,
+def _future_calendar_df(symbols: list[str], start_ts: pd.Timestamp, steps: int, freq: str, macro_dates: set[str]) -> pd.DataFrame:
+    ts_range = pd.date_range(start_ts, periods=steps, freq=freq)
+    rows = []
+    for sym in symbols:
+        for ts in ts_range:
+            rows.append(
+                {
+                    "item_id": sym,
+                    "timestamp": ts,
+                    "day_of_week": float(ts.day_of_week),
+                    "is_weekend": float(ts.day_of_week >= 5),
+                    "is_scheduled_macro_day": float(ts.strftime("%Y-%m-%d") in macro_dates),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def _model_input_cols() -> list[str]:
+    return list(dict.fromkeys(["item_id", "timestamp", "close", "vol_z_30d", *ALL_PAST_COV_COLS, *KNOWN_FUT_COLS]))
+
+
+def _fit_chronos2_lora(base_pipe: Any, train_df: pd.DataFrame, num_steps: int, pred_len: int, tmp_dir: str) -> Any:
+    inputs = from_data_frame(
+        train_df[_model_input_cols()].copy(),
+        target_columns=["close", "vol_z_30d"],
         prediction_length=pred_len,
-        quantile_levels=[0.1, 0.5, 0.9],
+        known_covariates_names=KNOWN_FUT_COLS,
+        use_target_encoding=False,
+        validate_inputs=True,
     )
-    q = q_tensor[0].cpu().numpy()  # (pred_len, 3)
+    return base_pipe.fit(
+        inputs=inputs,
+        prediction_length=pred_len,
+        finetune_mode="lora",
+        context_length=256,
+        learning_rate=1e-5,
+        num_steps=num_steps,
+        batch_size=16,
+        output_dir=tmp_dir,
+        remove_printer_callback=True,
+    )
 
-    last_ts = timestamps[-1]
-    points = []
-    for i in range(pred_len):
-        t = last_ts + step_delta * (i + 1)
-        points.append(
-            {
-                "timestamp": t,
-                "p10": round(float(q[i, 0]), 4),
-                "p50": round(float(q[i, 1]), 4),
-                "p90": round(float(q[i, 2]), 4),
-            }
-        )
 
-    # Out-of-sample rolling backtest on last 4 non-overlapping windows
-    maes_model, maes_naive, covs, dir_hits = [], [], [], []
-    for k in range(1, 5):
-        end_idx = len(series) - k * pred_len
-        if end_idx < 100:
-            break
-        hist = torch.tensor(series[max(0, end_idx - 512) : end_idx], dtype=torch.float32)
-        actual = series[end_idx : end_idx + pred_len]
-        qt, _ = pipeline.predict_quantiles(inputs=hist, prediction_length=pred_len, quantile_levels=[0.1, 0.5, 0.9])
-        q_arr = qt[0].cpu().numpy()
-        maes_model.append(float(np.mean(np.abs(actual - q_arr[:, 1]))))
-        maes_naive.append(float(np.mean(np.abs(actual - series[end_idx - 1]))))
-        covs.append(float(np.mean((actual >= q_arr[:, 0]) & (actual <= q_arr[:, 2]))))
-        dir_hits.append(float((actual[-1] >= series[end_idx - 1]) == (q_arr[-1, 1] >= series[end_idx - 1])))
+def _predict_window(pipe: Any, ctx_df: pd.DataFrame, fut_df: pd.DataFrame, pred_len: int) -> pd.DataFrame:
+    return pipe.predict_df(
+        ctx_df[_model_input_cols()].copy(),
+        future_df=fut_df,
+        prediction_length=pred_len,
+        quantile_levels=[0.1, 0.25, 0.5, 0.75, 0.9],
+        cross_learning=True,
+        target=["close", "vol_z_30d"],
+        validate_inputs=True,
+    )
 
-    return {
-        "history_tail": [
-            {"timestamp": ts, "actual": round(float(val), 4)}
-            for ts, val in zip(timestamps[-60:], series[-60:])
-        ],
-        "forecast_points": points,
-        "backtest": {
-            "windows": len(maes_model),
-            "mae_chronos": round(float(np.mean(maes_model)), 4) if maes_model else None,
-            "mae_naive": round(float(np.mean(maes_naive)), 4) if maes_naive else None,
-            "p10_p90_coverage": round(float(np.mean(covs)), 4) if covs else None,
-            "dir_hit_rate": round(float(np.mean(dir_hits)), 4) if dir_hits else None,
-        },
+
+def _safe_auc(y_true: list[int], y_score: list[float]) -> float | None:
+    if len(set(y_true)) < 2:
+        return None
+    return round(float(roc_auc_score(y_true, y_score)), 4)
+
+
+def evaluate_purged_daily(
+    eval_pipe: Any,
+    panel: pd.DataFrame,
+    macro_dates: set[str],
+    train_end_ts: pd.Timestamp,
+    split_ts: pd.Timestamp,
+) -> dict[str, dict[str, Any]]:
+    """Run strictly non-overlapping 14d walk-forward evaluation after 14d embargo gap."""
+    max_ts = panel["timestamp"].max()
+    anchors: list[pd.Timestamp] = []
+    cur = split_ts
+    while cur + timedelta(days=14) <= max_ts:
+        anchors.append(cur)
+        cur += timedelta(days=14)
+
+    log.info("Purged out-of-sample evaluation: train <= %s | 14d embargo | %d non-overlapping 14d windows (%s .. %s)",
+             train_end_ts.strftime("%Y-%m-%d"), len(anchors), split_ts.strftime("%Y-%m-%d"), max_ts.strftime("%Y-%m-%d"))
+
+    # Pre-embargo thresholds strictly from training data <= train_end_ts (zero test peeking)
+    train_sub = panel[panel["timestamp"] <= train_end_ts]
+    tr_scores: dict[str, list[float]] = {s: [] for s in SYMBOLS}
+    tr_labels: dict[str, list[int]] = {s: [] for s in SYMBOLS}
+    tr_cur = train_end_ts - timedelta(days=14 * 16)
+    while tr_cur + timedelta(days=14) <= train_end_ts:
+        ctx_t = panel[(panel["timestamp"] <= tr_cur) & (panel["timestamp"] > tr_cur - timedelta(days=260))].copy()
+        syms_t = [s for s in SYMBOLS if len(ctx_t[ctx_t["item_id"] == s]) >= 60]
+        if syms_t:
+            ctx_t = ctx_t[ctx_t["item_id"].isin(syms_t)].sort_values(["item_id", "timestamp"])
+            fut_t = _future_calendar_df(syms_t, tr_cur + timedelta(days=1), 14, "D", macro_dates)
+            pr_t = _predict_window(eval_pipe, ctx_t, fut_t, 14)
+            for s in syms_t:
+                ar = ctx_t[ctx_t["item_id"] == s].iloc[-1]
+                pv_t = pr_t[(pr_t["item_id"] == s) & (pr_t["target_name"] == "vol_z_30d")].sort_values("timestamp")
+                if pd.notna(ar.get("fwd_stress_7d")) and len(pv_t) >= 7:
+                    tr_labels[s].append(int(ar["fwd_stress_7d"] >= 1))
+                    tr_scores[s].append(float(pv_t["0.75"].iloc[:7].max()))
+        tr_cur += timedelta(days=14)
+
+    vol_thresh: dict[str, float] = {}
+    naive_up_bias: dict[str, bool] = {}
+    for sym in SYMBOLS:
+        s_tr = train_sub[train_sub["item_id"] == sym]
+        ret14_tr = s_tr["close"].shift(-14) > s_tr["close"]
+        naive_up_bias[sym] = bool(ret14_tr.dropna().mean() >= 0.5)
+        sc_list = tr_scores[sym]
+        lb_list = tr_labels[sym]
+        best_thr = 0.85
+        if len(sc_list) >= 8 and len(set(lb_list)) == 2:
+            best_score = -1.0
+            for q in np.linspace(0.35, 0.85, 21):
+                cand = float(np.quantile(sc_list, q))
+                tp = sum(1 for y, sc in zip(lb_list, sc_list) if y == 1 and sc >= cand)
+                fp = sum(1 for y, sc in zip(lb_list, sc_list) if y == 0 and sc >= cand)
+                fn = sum(1 for y, sc in zip(lb_list, sc_list) if y == 1 and sc < cand)
+                f1 = (2 * tp) / max(1, 2 * tp + fp + fn)
+                rec = tp / max(1, tp + fn)
+                obj = f1 + 0.25 * rec
+                if obj > best_score:
+                    best_score = obj
+                    best_thr = cand
+        vol_thresh[sym] = round(best_thr, 4)
+
+    per_sym: dict[str, dict[str, Any]] = {
+        sym: {
+            "maes_model": [], "maes_naive": [], "covs": [],
+            "dir_hits": [], "naive_dir_hits": [],
+            "risk_y": [], "risk_score": [], "risk_pred": [], "naive_risk_pred": [],
+            "eval_trajectory": [],
+            "vol_thresh": vol_thresh[sym],
+        }
+        for sym in SYMBOLS
     }
+
+    for anchor in anchors:
+        ctx = panel[(panel["timestamp"] <= anchor) & (panel["timestamp"] > anchor - timedelta(days=260))].copy()
+        ctx_syms = [s for s in SYMBOLS if len(ctx[ctx["item_id"] == s]) >= 60]
+        if not ctx_syms:
+            continue
+        ctx = ctx[ctx["item_id"].isin(ctx_syms)].sort_values(["item_id", "timestamp"])
+        fut = _future_calendar_df(ctx_syms, anchor + timedelta(days=1), 14, "D", macro_dates)
+        pred = _predict_window(eval_pipe, ctx, fut, 14)
+
+        for sym in ctx_syms:
+            anchor_row = ctx[ctx["item_id"] == sym].iloc[-1]
+            anchor_close = float(anchor_row["close"])
+            fut_actual = panel[(panel["item_id"] == sym) & (panel["timestamp"] > anchor) & (panel["timestamp"] <= anchor + timedelta(days=14))].sort_values("timestamp")
+            if len(fut_actual) < 14:
+                continue
+
+            p_close = pred[(pred["item_id"] == sym) & (pred["target_name"] == "close")].sort_values("timestamp")
+            p_vol = pred[(pred["item_id"] == sym) & (pred["target_name"] == "vol_z_30d")].sort_values("timestamp")
+            if len(p_close) < 14:
+                continue
+
+            act_vals = fut_actual["close"].to_numpy(dtype=float)
+            p10 = p_close["0.1"].to_numpy(dtype=float)
+            p50 = p_close["0.5"].to_numpy(dtype=float)
+            p90 = p_close["0.9"].to_numpy(dtype=float)
+
+            st = per_sym[sym]
+            st["maes_model"].append(float(np.mean(np.abs(act_vals - p50))))
+            st["maes_naive"].append(float(np.mean(np.abs(act_vals - anchor_close))))
+            st["covs"].append(float(np.mean((act_vals >= p10) & (act_vals <= p90))))
+
+            actual_up = bool(act_vals[-1] > anchor_close)
+            pred_up = bool(p50[-1] > anchor_close)
+            st["dir_hits"].append(int(actual_up == pred_up))
+            st["naive_dir_hits"].append(int(actual_up == naive_up_bias[sym]))
+
+            # 7d turbulence check (first 7 days of window using standardized vol_z_30d upper quartile)
+            if pd.notna(anchor_row.get("fwd_stress_7d")):
+                actual_stress = int(anchor_row["fwd_stress_7d"] >= 1)
+                peak_volz_7d = float(p_vol["0.75"].iloc[:7].max()) if len(p_vol) >= 7 else 0.0
+                pred_stress = int(peak_volz_7d >= vol_thresh[sym])
+                naive_stress = int(anchor_row["is_stress_day"])
+                st["risk_y"].append(actual_stress)
+                st["risk_score"].append(peak_volz_7d)
+                st["risk_pred"].append(pred_stress)
+                st["naive_risk_pred"].append(naive_stress)
+
+            for idx_d in range(14):
+                st["eval_trajectory"].append(
+                    {
+                        "timestamp": fut_actual["timestamp"].iloc[idx_d].to_pydatetime().replace(tzinfo=timezone.utc),
+                        "actual": round(float(act_vals[idx_d]), 2),
+                        "p10": round(float(p10[idx_d]), 2),
+                        "p50": round(float(p50[idx_d]), 2),
+                        "p90": round(float(p90[idx_d]), 2),
+                        "anchor": anchor.strftime("%Y-%m-%d"),
+                    }
+                )
+
+    out: dict[str, dict[str, Any]] = {}
+    for sym, st in per_sym.items():
+        n_win = len(st["maes_model"])
+        mae_m = float(np.mean(st["maes_model"])) if n_win else None
+        mae_n = float(np.mean(st["maes_naive"])) if n_win else None
+        skill = ((1.0 - mae_m / mae_n) * 100.0) if (mae_m is not None and mae_n and mae_n > 0) else 0.0
+        cov = float(np.mean(st["covs"])) if n_win else None
+        dir_hit = float(np.mean(st["dir_hits"])) if n_win else None
+        naive_dir = float(np.mean(st["naive_dir_hits"])) if n_win else None
+        dir_ci95 = (1.96 * math.sqrt(0.25 / n_win)) if n_win else None
+
+        ry = st["risk_y"]
+        rp = st["risk_pred"]
+        nrp = st["naive_risk_pred"]
+        n_turb = sum(ry)
+        n_calm = len(ry) - n_turb
+        n_caught = sum(1 for y, p in zip(ry, rp) if y == 1 and p == 1)
+        n_fp = sum(1 for y, p in zip(ry, rp) if y == 0 and p == 1)
+        calm_ok = sum(1 for y, p in zip(ry, rp) if y == 0 and p == 0)
+        naive_caught = sum(1 for y, p in zip(ry, nrp) if y == 1 and p == 1)
+        naive_fp = sum(1 for y, p in zip(ry, nrp) if y == 0 and p == 1)
+
+        out[sym] = {
+            "split_date": SPLIT_DATE,
+            "embargo_days": EMBARGO_DAYS,
+            "train_end_date": train_end_ts.strftime("%Y-%m-%d"),
+            "windows": n_win,
+            "test_days_covered": n_win * 14,
+            "mae_model": round(mae_m, 2) if mae_m is not None else None,
+            "mae_naive": round(mae_n, 2) if mae_n is not None else None,
+            "mae_skill_pct": round(skill, 2),
+            "p10_p90_coverage": round(cov, 4) if cov is not None else None,
+            "dir_hit_rate": round(dir_hit, 4) if dir_hit is not None else None,
+            "dir_ci95": round(dir_ci95, 4) if dir_ci95 is not None else None,
+            "naive_dir_rate": round(naive_dir, 4) if naive_dir is not None else None,
+            "risk_windows": len(ry),
+            "n_turbulent": int(n_turb),
+            "n_caught": int(n_caught),
+            "n_false_alarms": int(n_fp),
+            "n_calm": int(n_calm),
+            "calm_ok": int(calm_ok),
+            "naive_caught": int(naive_caught),
+            "naive_false_alarms": int(naive_fp),
+            "risk_auc": _safe_auc(ry, st["risk_score"]),
+            "vol_thresh": round(st["vol_thresh"], 6),
+            "eval_trajectory": st["eval_trajectory"][-168:],  # Last 12 non-overlapping 14d blocks (168 days)
+        }
+    return out
+
+
+def compute_driver_attribution(pipe: Any, panel: pd.DataFrame, macro_dates: set[str]) -> dict[str, list[dict[str, Any]]]:
+    """Measure feature-group sensitivity directly on Chronos-2 predictions over recent anchors."""
+    max_ts = panel["timestamp"].max()
+    anchors = [max_ts - timedelta(days=d) for d in (70, 56, 42, 28, 14)]
+    baseline_preds: dict[pd.Timestamp, pd.DataFrame] = {}
+
+    for anc in anchors:
+        ctx = panel[(panel["timestamp"] <= anc) & (panel["timestamp"] > anc - timedelta(days=260))].copy()
+        ctx_syms = [s for s in SYMBOLS if len(ctx[ctx["item_id"] == s]) >= 60]
+        if len(ctx_syms) < len(SYMBOLS):
+            continue
+        fut = _future_calendar_df(ctx_syms, anc + timedelta(days=1), 14, "D", macro_dates)
+        baseline_preds[anc] = _predict_window(pipe, ctx, fut, 14)
+
+    raw_imp: dict[str, dict[str, float]] = {sym: {grp: 0.0 for grp in DRIVER_GROUPS} for sym in SYMBOLS}
+    for grp, cols in DRIVER_GROUPS.items():
+        for anc, base_df in baseline_preds.items():
+            ctx = panel[(panel["timestamp"] <= anc) & (panel["timestamp"] > anc - timedelta(days=260))].copy()
+            for c in cols:
+                # Replace group signal with within-symbol median (ablation)
+                ctx[c] = ctx.groupby("item_id")[c].transform("median")
+            fut = _future_calendar_df(SYMBOLS, anc + timedelta(days=1), 14, "D", macro_dates)
+            if grp == "macro_calendar":
+                fut["is_scheduled_macro_day"] = 0.0
+            abl_df = _predict_window(pipe, ctx, fut, 14)
+            for sym in SYMBOLS:
+                b_c = base_df[(base_df["item_id"] == sym) & (base_df["target_name"] == "close")]["0.5"].to_numpy(dtype=float)
+                a_c = abl_df[(abl_df["item_id"] == sym) & (abl_df["target_name"] == "close")]["0.5"].to_numpy(dtype=float)
+                if len(b_c) and len(a_c):
+                    rel_shift = float(np.mean(np.abs(a_c - b_c) / np.maximum(np.abs(b_c), 1.0)))
+                    raw_imp[sym][grp] += rel_shift
+
+    out: dict[str, list[dict[str, Any]]] = {}
+    for sym in SYMBOLS:
+        tot = sum(raw_imp[sym].values()) or 1.0
+        out[sym] = sorted(
+            [
+                {"group": grp, "importance_pct": round(val / tot * 100.0, 2)}
+                for grp, val in raw_imp[sym].items()
+            ],
+            key=lambda x: -x["importance_pct"],
+        )
+    return out
+
+
+def evaluate_and_predict_hourly_24h(base_pipe: Any, db, macro_dates: set[str]) -> dict[str, dict[str, Any]]:
+    """Run non-overlapping 30-day (24h window) out-of-sample evaluation + live +24h Chronos-2 forecast."""
+    h_frames = []
+    for sym in SYMBOLS:
+        h_docs = list(
+            db["prix_crypto_1h"]
+            .find({"symbol": sym}, {"_id": 0, "open_time": 1, "close": 1})
+            .sort("open_time", -1)
+            .limit(24 * 60)
+        )
+        if len(h_docs) < 200:
+            continue
+        h_docs.reverse()
+        hdf = pd.DataFrame(h_docs)
+        hdf["timestamp"] = pd.to_datetime(hdf["open_time"]).dt.tz_localize(None)
+        hdf = hdf.drop_duplicates("timestamp").sort_values("timestamp").set_index("timestamp")
+        full_h = pd.date_range(hdf.index.min(), hdf.index.max(), freq="h")
+        hdf = hdf.reindex(full_h).ffill().reset_index().rename(columns={"index": "timestamp"})
+        hdf["item_id"] = sym
+        hdf["close"] = hdf["close"].astype(float)
+        hdf["day_of_week"] = hdf["timestamp"].dt.day_of_week.astype(float)
+        hdf["is_weekend"] = (hdf["day_of_week"] >= 5).astype(float)
+        hdf["is_scheduled_macro_day"] = hdf["timestamp"].dt.strftime("%Y-%m-%d").isin(macro_dates).astype(float)
+        h_frames.append(hdf[["item_id", "timestamp", "close", *KNOWN_FUT_COLS]])
+
+    h_panel = pd.concat(h_frames, ignore_index=True)
+    max_h = h_panel["timestamp"].max()
+
+    # Non-overlapping 24h evaluation across last 30 days
+    maes_m: dict[str, list[float]] = {s: [] for s in SYMBOLS}
+    maes_n: dict[str, list[float]] = {s: [] for s in SYMBOLS}
+    covs: dict[str, list[float]] = {s: [] for s in SYMBOLS}
+    dirs: dict[str, list[int]] = {s: [] for s in SYMBOLS}
+
+    for k in range(30, 0, -1):
+        anc = max_h - timedelta(hours=24 * k)
+        ctx = h_panel[(h_panel["timestamp"] <= anc) & (h_panel["timestamp"] > anc - timedelta(hours=512))].copy()
+        ctx_syms = [s for s in SYMBOLS if len(ctx[ctx["item_id"] == s]) >= 120]
+        if not ctx_syms:
+            continue
+        fut = _future_calendar_df(ctx_syms, anc + timedelta(hours=1), 24, "h", macro_dates)
+        pred = base_pipe.predict_df(
+            ctx, future_df=fut, prediction_length=24, quantile_levels=[0.1, 0.5, 0.9],
+            cross_learning=True, target="close", validate_inputs=True,
+        )
+        for sym in ctx_syms:
+            anc_c = float(ctx[ctx["item_id"] == sym]["close"].iloc[-1])
+            act_h = h_panel[(h_panel["item_id"] == sym) & (h_panel["timestamp"] > anc) & (h_panel["timestamp"] <= anc + timedelta(hours=24))].sort_values("timestamp")["close"].to_numpy(dtype=float)
+            p_h = pred[pred["item_id"] == sym].sort_values("timestamp")
+            if len(act_h) < 24 or len(p_h) < 24:
+                continue
+            p10 = p_h["0.1"].to_numpy(dtype=float)
+            p50 = p_h["0.5"].to_numpy(dtype=float)
+            p90 = p_h["0.9"].to_numpy(dtype=float)
+            maes_m[sym].append(float(np.mean(np.abs(act_h - p50))))
+            maes_n[sym].append(float(np.mean(np.abs(act_h - anc_c))))
+            covs[sym].append(float(np.mean((act_h >= p10) & (act_h <= p90))))
+            dirs[sym].append(int((act_h[-1] > anc_c) == (p50[-1] > anc_c)))
+
+    # Live +24h prediction
+    live_ctx = h_panel[h_panel["timestamp"] > max_h - timedelta(hours=512)].copy()
+    live_fut = _future_calendar_df(SYMBOLS, max_h + timedelta(hours=1), 24, "h", macro_dates)
+    live_pred = base_pipe.predict_df(
+        live_ctx, future_df=live_fut, prediction_length=24, quantile_levels=[0.1, 0.25, 0.5, 0.75, 0.9],
+        cross_learning=True, target="close", validate_inputs=True,
+    )
+
+    res: dict[str, dict[str, Any]] = {}
+    for sym in SYMBOLS:
+        s_ctx = live_ctx[live_ctx["item_id"] == sym].tail(72)
+        s_pred = live_pred[live_pred["item_id"] == sym].sort_values("timestamp")
+        n_w = len(maes_m[sym])
+        mm = float(np.mean(maes_m[sym])) if n_w else None
+        mn = float(np.mean(maes_n[sym])) if n_w else None
+        res[sym] = {
+            "latest_date": max_h.strftime("%Y-%m-%d %H:%M"),
+            "latest_close": float(s_ctx["close"].iloc[-1]),
+            "history_tail": [
+                {"timestamp": ts.to_pydatetime().replace(tzinfo=timezone.utc), "actual": round(float(val), 2)}
+                for ts, val in zip(s_ctx["timestamp"], s_ctx["close"])
+            ],
+            "forecast_points": [
+                {
+                    "timestamp": row["timestamp"].to_pydatetime().replace(tzinfo=timezone.utc),
+                    "p10": round(float(row["0.1"]), 2),
+                    "p25": round(float(row["0.25"]), 2),
+                    "p50": round(float(row["0.5"]), 2),
+                    "p75": round(float(row["0.75"]), 2),
+                    "p90": round(float(row["0.9"]), 2),
+                }
+                for _, row in s_pred.iterrows()
+            ],
+            "track_record": {
+                "windows": n_w,
+                "mae_model": round(mm, 2) if mm is not None else None,
+                "mae_naive": round(mn, 2) if mn is not None else None,
+                "mae_skill_pct": round((1.0 - mm / mn) * 100.0, 2) if (mm and mn and mn > 0) else 0.0,
+                "p10_p90_coverage": round(float(np.mean(covs[sym])), 4) if n_w else None,
+                "dir_hit_rate": round(float(np.mean(dirs[sym])), 4) if n_w else None,
+            },
+        }
+    return res
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Gold ML & Chronos-Bolt forecasting pipeline")
-    parser.add_argument("--stage", choices=["all", "chronos", "ensemble"], default="all")
+    parser = argparse.ArgumentParser(description="Unified Gold Chronos-2 LoRA covariate forecasting pipeline")
+    parser.add_argument("--steps", type=int, default=200, help="LoRA fine-tuning gradient steps per fit")
     args = parser.parse_args()
 
     client = MongoClient(MONGO_URI)
@@ -382,103 +627,154 @@ def main() -> None:
     coll = db["forecasts"]
     coll.create_index([("symbol", ASCENDING), ("model", ASCENDING), ("horizon", ASCENDING)], unique=True, name="uniq_forecast_key")
 
-    if args.stage == "all":
-        script_path = str(Path(__file__).resolve())
-        subprocess.run([sys.executable, script_path, "--stage", "chronos"], check=True)
-        subprocess.run([sys.executable, script_path, "--stage", "ensemble"], check=True)
-        snap = list(coll.find({}, {"_id": 0}))
-        save_gold_json("forecasts_snapshot.json", snap)
-        log.info("Stored %d Gold forecast records in %s.forecasts", len(snap), MONGO_DB)
-        client.close()
-        return
-
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    log.info("Running forecast_job stage=%s on device=%s (%s)", args.stage, device, torch.cuda.get_device_name(0) if device == "cuda" else "CPU")
+    log.info("Unified AI Engine: %s on %s (%s)", CHRONOS2_MODEL, device, torch.cuda.get_device_name(0) if device == "cuda" else "CPU")
 
-    chronos_pipe = None
-    if args.stage == "chronos":
-        from chronos import BaseChronosPipeline
+    panel, macro_dates = build_multivariate_panel(db)
+    split_ts = pd.Timestamp(SPLIT_DATE)
+    train_end_ts = split_ts - timedelta(days=EMBARGO_DAYS)
 
-        log.info("Loading amazon/chronos-bolt-small on %s ...", device)
-        chronos_pipe = BaseChronosPipeline.from_pretrained(
-            "amazon/chronos-bolt-small",
-            device_map=device,
-            torch_dtype=torch.float32,
-        )
+    base_pipe = BaseChronosPipeline.from_pretrained(CHRONOS2_MODEL, device_map=device, torch_dtype=torch.float32)
+
+    with tempfile.TemporaryDirectory() as tmp_eval, tempfile.TemporaryDirectory() as tmp_prod:
+        # 1. Strictly out-of-sample evaluation with 14-day embargo gap
+        pre_embargo_df = panel[panel["timestamp"] <= train_end_ts].copy()
+        log.info("Fine-tuning Chronos-2 LoRA on pre-embargo training set (<= %s, %d steps)...", train_end_ts.strftime("%Y-%m-%d"), args.steps)
+        eval_pipe = _fit_chronos2_lora(base_pipe, pre_embargo_df, num_steps=args.steps, pred_len=14, tmp_dir=tmp_eval)
+        eval_14d = evaluate_purged_daily(eval_pipe, panel, macro_dates, train_end_ts, split_ts)
+
+        del eval_pipe
+        gc.collect()
+        if device == "cuda":
+            torch.cuda.empty_cache()
+
+        # 2. Final production LoRA refit on all available history up to latest day
+        log.info("Refitting production Chronos-2 LoRA across full history (up to %s, %d steps)...", panel["date"].max(), args.steps)
+        base_pipe_prod = BaseChronosPipeline.from_pretrained(CHRONOS2_MODEL, device_map=device, torch_dtype=torch.float32)
+        prod_pipe = _fit_chronos2_lora(base_pipe_prod, panel, num_steps=args.steps, pred_len=14, tmp_dir=tmp_prod)
+
+        max_ts = panel["timestamp"].max()
+        live_ctx = panel[panel["timestamp"] > max_ts - timedelta(days=260)].copy()
+        live_fut = _future_calendar_df(SYMBOLS, max_ts + timedelta(days=1), 14, "D", macro_dates)
+        live_pred = _predict_window(prod_pipe, live_ctx, live_fut, 14)
+        drivers = compute_driver_attribution(prod_pipe, panel, macro_dates)
+
+        # Hourly 24h evaluation + forecast using zero-shot multivariate base Chronos-2 (hourly resolution)
+        hourly_24h = evaluate_and_predict_hourly_24h(base_pipe, db, macro_dates)
 
     now = datetime.now(timezone.utc)
-    all_gold_docs: list[dict[str, Any]] = []
+    gold_docs: list[dict[str, Any]] = []
 
-    for symbol in SYMBOLS:
-        df = build_feature_frame(db, symbol)
-        if df.empty:
-            log.warning("Skipping %s: no market_regimes rows", symbol)
-            continue
+    for sym in SYMBOLS:
+        s_hist = panel[panel["item_id"] == sym].tail(90)
+        latest_close = float(s_hist["close"].iloc[-1])
+        latest_date = str(s_hist["date"].iloc[-1])
 
-        if args.stage == "ensemble":
-            # 1. LightGBM + PyTorch Bi-LSTM (7d Stress + Direction)
-            ml_res = train_and_evaluate_tabular_and_lstm(df, device)
-            ml_doc = {"symbol": symbol, "model": "ensemble_ml", "horizon": "7d", "updated_at": now, **ml_res}
-            all_gold_docs.append(ml_doc)
-            log.info(
-                "%s ensemble complete | LGB stress_prob=%.2f (AUC=%s) | BiLSTM stress_prob=%.2f (AUC=%s)",
-                symbol,
-                ml_res.get("lightgbm", {}).get("latest_prob_stress_7d", -1),
-                ml_res.get("lightgbm", {}).get("test_stress_auc"),
-                ml_res.get("bilstm_gpu", {}).get("latest_prob_stress_7d", -1),
-                ml_res.get("bilstm_gpu", {}).get("test_stress_auc"),
+        p_c = live_pred[(live_pred["item_id"] == sym) & (live_pred["target_name"] == "close")].sort_values("timestamp")
+        p_v = live_pred[(live_pred["item_id"] == sym) & (live_pred["target_name"] == "vol_z_30d")].sort_values("timestamp")
+
+        fc_points = [
+            {
+                "timestamp": row["timestamp"].to_pydatetime().replace(tzinfo=timezone.utc),
+                "p10": round(float(row["0.1"]), 2),
+                "p25": round(float(row["0.25"]), 2),
+                "p50": round(float(row["0.5"]), 2),
+                "p75": round(float(row["0.75"]), 2),
+                "p90": round(float(row["0.9"]), 2),
+            }
+            for _, row in p_c.iterrows()
+        ]
+        vol_pts = [
+            {
+                "timestamp": row["timestamp"].to_pydatetime().replace(tzinfo=timezone.utc),
+                "p50": round(float(row["0.5"]), 4),
+                "p75": round(float(row["0.75"]), 4),
+                "p90": round(float(row["0.9"]), 4),
+            }
+            for _, row in p_v.iterrows()
+        ]
+
+        # Derive plain-English 7d upside bias & turbulence probability from predicted quantile band
+        d7 = fc_points[min(6, len(fc_points) - 1)]
+        q10, q25, q50, q75, q90 = d7["p10"], d7["p25"], d7["p50"], d7["p75"], d7["p90"]
+        if latest_close <= q10:
+            up_prob_7d = 0.90
+        elif latest_close >= q90:
+            up_prob_7d = 0.10
+        else:
+            xs = [q10, q25, q50, q75, q90]
+            probs_below = [0.10, 0.25, 0.50, 0.75, 0.90]
+            cdf_cur = float(np.interp(latest_close, xs, probs_below))
+            up_prob_7d = round(max(0.05, min(0.95, 1.0 - cdf_cur)), 4)
+
+        peak_vol_7d = max(v["p75"] for v in vol_pts[:7]) if vol_pts else 0.0
+        vol_thr = eval_14d[sym]["vol_thresh"]
+        turbulence_risk = "High" if peak_vol_7d >= vol_thr else ("Moderate" if peak_vol_7d >= 0.75 * vol_thr else "Low")
+
+        tr = eval_14d[sym]
+        log.info(
+            "%s 14d Track Record (N=%d windows, 14d embargo): MAE=$%.2f vs Naive=$%.2f (Skill=%+.1f%%) | 80%% Cov=%.1f%% | Dir=%.1f%% (Naive=%.1f%%) | Risk caught=%d/%d (FP=%d)",
+            sym, tr["windows"], tr["mae_model"] or 0, tr["mae_naive"] or 0, tr["mae_skill_pct"],
+            (tr["p10_p90_coverage"] or 0) * 100, (tr["dir_hit_rate"] or 0) * 100, (tr["naive_dir_rate"] or 0) * 100,
+            tr["n_caught"], tr["n_turbulent"], tr["n_false_alarms"],
+        )
+
+        gold_docs.append(
+            {
+                "symbol": sym,
+                "model": "chronos2",
+                "horizon": "14d",
+                "model_id": CHRONOS2_MODEL,
+                "device": device,
+                "updated_at": now,
+                "latest_date": latest_date,
+                "latest_close": latest_close,
+                "up_prob_7d": round(up_prob_7d, 4),
+                "turbulence_risk": turbulence_risk,
+                "peak_pred_vol_7d": round(peak_vol_7d, 5),
+                "history_tail": [
+                    {"timestamp": ts.to_pydatetime().replace(tzinfo=timezone.utc), "actual": round(float(val), 2)}
+                    for ts, val in zip(s_hist["timestamp"], s_hist["close"])
+                ],
+                "forecast_points": fc_points,
+                "vol_forecast_points": vol_pts,
+                "track_record": {k: v for k, v in tr.items() if k != "eval_trajectory"},
+                "eval_trajectory": tr["eval_trajectory"],
+                "driver_importance": drivers.get(sym, []),
+            }
+        )
+
+        h_doc = hourly_24h.get(sym)
+        if h_doc:
+            gold_docs.append(
+                {
+                    "symbol": sym,
+                    "model": "chronos2",
+                    "horizon": "24h",
+                    "model_id": CHRONOS2_MODEL,
+                    "device": device,
+                    "updated_at": now,
+                    **h_doc,
+                }
             )
-            continue
 
-        # 2. Chronos-Bolt Daily Price +14d
-        d_ts = [t.to_pydatetime().replace(tzinfo=timezone.utc) for t in pd.to_datetime(df["date"])]
-        c_daily_price = run_chronos_forecast(
-            chronos_pipe, df["close"].to_numpy(dtype=np.float32), d_ts, timedelta(days=1), pred_len=14
-        )
-        all_gold_docs.append({"symbol": symbol, "model": "chronos_bolt_price", "horizon": "14d", "updated_at": now, **c_daily_price})
-
-        # 3. Chronos-Bolt Daily Realized Volatility +14d
-        c_daily_vol = run_chronos_forecast(
-            chronos_pipe, df["realized_vol"].to_numpy(dtype=np.float32), d_ts, timedelta(days=1), pred_len=14
-        )
-        all_gold_docs.append({"symbol": symbol, "model": "chronos_bolt_vol", "horizon": "14d", "updated_at": now, **c_daily_vol})
-
-        # 4. Chronos-Bolt Hourly Price +24h (from prix_crypto_1h)
-        h_docs = list(
-            db["prix_crypto_1h"]
-            .find({"symbol": symbol}, {"_id": 0, "open_time": 1, "close": 1})
-            .sort("open_time", -1)
-            .limit(720)
-        )
-        if len(h_docs) >= 120:
-            h_docs.reverse()
-            h_ts = [
-                d["open_time"].replace(tzinfo=timezone.utc) if d["open_time"].tzinfo is None else d["open_time"]
-                for d in h_docs
-            ]
-            h_vals = np.array([d["close"] for d in h_docs], dtype=np.float32)
-            c_hourly = run_chronos_forecast(chronos_pipe, h_vals, h_ts, timedelta(hours=1), pred_len=24)
-            all_gold_docs.append({"symbol": symbol, "model": "chronos_bolt_price", "horizon": "24h", "updated_at": now, **c_hourly})
-        log.info("%s chronos complete", symbol)
-
+    # Replace old multi-model docs cleanly with the unified Chronos-2 Gold forecasts
+    coll.delete_many({})
     ops = [
         UpdateOne(
             {"symbol": d["symbol"], "model": d["model"], "horizon": d["horizon"]},
             {"$set": d},
             upsert=True,
         )
-        for d in all_gold_docs
+        for d in gold_docs
     ]
     if ops:
         coll.bulk_write(ops, ordered=False)
-    log.info("Stage %s upserted %d records in %s.forecasts", args.stage, len(all_gold_docs), MONGO_DB)
 
+    snap = list(coll.find({}, {"_id": 0}))
+    save_gold_json("forecasts_snapshot.json", snap)
+    log.info("Stored %d unified Chronos-2 LoRA Gold forecast records in %s.forecasts", len(snap), MONGO_DB)
     client.close()
-    del chronos_pipe
-    gc.collect()
-    if device == "cuda":
-        torch.cuda.synchronize()
-        torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":

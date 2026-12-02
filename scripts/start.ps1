@@ -127,6 +127,12 @@ if ($plan.need_news) {
         Invoke-Checked "GDELT news catch-up" { & $python src\news\gdelt_backfill.py --auto-catchup }
     }
 }
+if ($plan.need_finbert) {
+    Invoke-Checked "GPU FinBERT news sentiment" { & $python src\news\finbert_sentiment.py }
+}
+if ($plan.need_q1_1s) {
+    Invoke-Checked "Binance 1s macro shock study" { & $python src\batch\q1_subsecond_job.py }
+}
 if ($plan.need_hdfs) {
     Write-Host "   Waiting for HDFS namenode & datanode..."
     Wait-Until "HDFS" {

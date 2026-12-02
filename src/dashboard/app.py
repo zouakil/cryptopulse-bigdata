@@ -1,4 +1,4 @@
-"""CryptoPulse — Tableau de bord Market Intelligence simple en français."""
+"""CryptoPulse — Everyday-investor English Market Intelligence dashboard."""
 from __future__ import annotations
 
 import sys
@@ -20,12 +20,15 @@ st.set_page_config(
 inject_theme_css()
 
 latest_live = get_db().live_metrics.find_one({}, {"_id": 0, "window_end": 1}, sort=[("window_end", -1)])
-updated_txt = f"Mis à jour {format_age(latest_live['window_end'])}" if latest_live else "Connexion au flux en direct..."
+updated_txt = f"Updated {format_age(latest_live['window_end'])}" if latest_live else "Connecting to live stream..."
 
 h_left, h_right = st.columns([3, 1])
 with h_left:
     st.markdown("## CryptoPulse")
-    st.caption("Santé du marché en direct, actualités, valorisation historique et prévisions IA pour Bitcoin, Ethereum et Solana")
+    st.caption(
+        "Live market health, FinBERT news sentiment, historical price context, and Chronos-2 AI forecasts "
+        "for Bitcoin, Ethereum & Solana — informational only, not financial advice."
+    )
 with h_right:
     st.markdown(
         f'<div style="text-align:right;padding-top:16px;color:#94A3B8;font-size:0.85rem;">● {updated_txt}</div>',
@@ -33,7 +36,7 @@ with h_right:
     )
 
 tab_overview, tab_value, tab_macro = st.tabs(
-    ["Vue d'ensemble", "Valeur & Prévisions IA", "Économie, Actus & Corrélations"]
+    ["Market Overview", "Historical Context & AI Outlook", "Economy, News & Sync"]
 )
 
 

@@ -1,4 +1,4 @@
-"""Onglet 1 : Vue d'ensemble du marché — Santé des cryptos, macro US, graphique en direct et actualités."""
+"""Tab 1: Everyday Market Overview — Coin Health Cards, US Economy Snapshot, Live Chart & FinBERT News."""
 from __future__ import annotations
 
 import html
@@ -27,29 +27,6 @@ from src.dashboard.shared import (
 )
 
 ALERT_LEVELS = ["high", "extreme"]
-
-EVENT_SHORT_FR = {
-    "CPI": "Inflation IPC",
-    "PCE": "Inflation PCE",
-    "PPI": "Prix producteurs",
-    "NFP": "Emploi US",
-    "FOMC": "Décision Fed",
-}
-
-OUTCOME_FR = {
-    "hot": "Plus élevée que prévu",
-    "cool": "Moins élevée que prévu",
-    "hold": "Taux maintenu",
-    "cut": "Baisse des taux",
-    "hike": "Hausse des taux",
-    "release": "Publication officielle",
-}
-
-CAT_FR = {
-    "news": "Crypto",
-    "crypto": "Crypto",
-    "macro": "Économie",
-}
 
 
 def _latest_anchor() -> datetime | None:
@@ -136,7 +113,7 @@ def _catch_up_notice() -> str | None:
     target = int(doc.get("target") or 0)
     if target <= 0:
         return None
-    return f"Rattrapage en arrière-plan de {target:,} bougies d'1 minute manquées..."
+    return f"Catching up {target:,} missed 1-minute candles in the background..."
 
 
 def render_overview() -> None:
@@ -150,8 +127,9 @@ def render_overview() -> None:
     reg_map = _load_latest_regimes()
     odds_map = _load_odds_map()
 
-    # ---- 1. Cartes de santé des cryptos ----
-    st.subheader("Santé du marché aujourd'hui")
+    # ---- 1. Coin Health Cards ----
+    st.subheader("Market Health Today")
+    st.caption("Informational historical context only — past performance varies widely across cycles and is not investment advice.")
     cols = st.columns(len(symbols))
     for col, sym in zip(cols, symbols):
         live = live_map.get(sym, {})
@@ -168,24 +146,30 @@ def render_overview() -> None:
         val_key = str(reg.get("valuation_label", "Fair Value"))
         v_label, v_bg, v_fg = VALUATION_UI.get(val_key, (val_key, "#1E293B", "#CBD5E1"))
         act_key = str(live.get("level", "normal"))
-        a_label, a_bg, a_fg = ACTIVITY_UI.get(act_key, ("Activité calme", "#064E3B", "#6EE7B7"))
+        a_label, a_bg, a_fg = ACTIVITY_UI.get(act_key, ("Calm Activity", "#064E3B", "#6EE7B7"))
 
         odds = odds_map.get((sym, health_key, val_key))
         mayer = reg.get("mayer_multiple")
-        vs_200d = f"{(mayer - 1.0) * 100:+.0f}% vs moy. 200 j" if pd.notna(mayer) else ""
-        odds_line = (
-            f"Dans des situations passées comparables, le cours était plus haut <b>{odds['win_rate_30d'] * 100:.0f}%</b> "
-            f"du temps après 30 jours (évolution médiane : {odds['median_ret_30d'] * 100:+.1f}%)."
-            if odds
-            else h_desc
-        )
+        vs_200d = f"{(mayer - 1.0) * 100:+.0f}% vs 200d avg" if pd.notna(mayer) else ""
+        if odds:
+            n_indep = int(odds.get("n_indep_30d") or max(1, round(odds["n_days"] / 30)))
+            ci_pts = int(round((odds.get("ci95_30d") or 0.0) * 100))
+            win_pct = int(round(odds["win_rate_30d"] * 100))
+            ci_txt = f" ± {ci_pts}%" if ci_pts > 0 else ""
+            odds_line = (
+                f"Historical 30d rate in similar backdrops: <b>{win_pct}%{ci_txt}</b> higher after 30d "
+                f"({n_indep} independent 30d windows / {odds['n_days']} overlapping days; median {odds['median_ret_30d'] * 100:+.1f}%)."
+            )
+        else:
+            odds_line = h_desc
+
         perf_parts = []
         if ret24 is not None:
             c24 = "#4ADE80" if ret24 >= 0 else "#F87171"
             perf_parts.append(f'<span style="color:{c24};">{ret24 * 100:+.1f}% 24h</span>')
         if ret7 is not None:
             c7 = "#4ADE80" if ret7 >= 0 else "#F87171"
-            perf_parts.append(f'<span style="color:{c7};">{ret7 * 100:+.1f}% 7j</span>')
+            perf_parts.append(f'<span style="color:{c7};">{ret7 * 100:+.1f}% 7d</span>')
         ret_txt = (
             f'<span style="font-size:0.86rem;font-weight:600;margin-left:8px;">{" · ".join(perf_parts)}</span>'
             if perf_parts
@@ -210,31 +194,21 @@ def render_overview() -> None:
                 unsafe_allow_html=True,
             )
 
-    # ---- 2. Repères économiques américains ----
+    # ---- 2. US Economy Snapshot ----
     macro = load_macro_snapshot()
     last_ev = macro.get("last_event")
     vix = macro.get("vix")
-    vix_hint = (
-        "Marché serein"
-        if (vix is not None and vix < 18)
-        else ("Nervosité élevée" if (vix is not None and vix >= 22) else "Climat modéré")
-    )
-    if last_ev:
-        ev_type = EVENT_SHORT_FR.get(last_ev.get("event_type", ""), last_ev.get("event_type", ""))
-        ev_str = f"{ev_type} ({last_ev['event_date']})"
-        raw_dir = str(last_ev.get("direction", "")).lower()
-        ev_dir = OUTCOME_FR.get(raw_dir, raw_dir.capitalize())
-    else:
-        ev_str = "n/d"
-        ev_dir = ""
+    vix_hint = "Calm" if (vix is not None and vix < 18) else ("Elevated fear" if (vix is not None and vix >= 22) else "Moderate")
+    ev_str = f"{last_ev['event_type']} ({last_ev['event_date']})" if last_ev else "n/a"
+    ev_dir = str(last_ev.get("direction", "")).capitalize() if last_ev else ""
 
     mcols = st.columns(5)
     cards = [
-        ("Taux directeur US", f"{macro['fed_rate']:.2f}%" if macro.get("fed_rate") is not None else "n/d", "Plafond cible de la Fed"),
-        ("Inflation US (IPC 1 an)", f"{macro['cpi_yoy']:.2f}%" if macro.get("cpi_yoy") is not None else "n/d", "Dernier rythme annuel des prix"),
-        ("Indice de peur (VIX)", f"{vix:.1f}" if vix is not None else "n/d", vix_hint),
-        ("Force du Dollar (DXY)", f"{macro['dxy']:.1f}" if macro.get("dxy") is not None else "n/d", "Un dollar fort freine souvent la crypto"),
-        ("Dernière annonce US", ev_str, f"Résultat : {ev_dir}" if ev_dir else "Calendrier économique US"),
+        ("US Interest Rate", f"{macro['fed_rate']:.2f}%" if macro.get("fed_rate") is not None else "n/a", "Fed target upper bound"),
+        ("US Inflation (CPI YoY)", f"{macro['cpi_yoy']:.2f}%" if macro.get("cpi_yoy") is not None else "n/a", "Latest released annual CPI"),
+        ("Market Fear (VIX)", f"{vix:.1f}" if vix is not None else "n/a", vix_hint),
+        ("US Dollar Index", f"{macro['dxy']:.1f}" if macro.get("dxy") is not None else "n/a", "Strong dollar often weighs on crypto"),
+        ("Latest US Release", ev_str, f"Outcome: {ev_dir}" if ev_dir else "Economic calendar"),
     ]
     for mc, (title, val, sub) in zip(mcols, cards):
         mc.markdown(
@@ -246,13 +220,13 @@ def render_overview() -> None:
 
     st.markdown("<div style='height:18px;'></div>", unsafe_allow_html=True)
 
-    # ---- 3. Graphique temps réel + Fil d'actualité ----
+    # ---- 3. Live Price Chart + Latest News Split ----
     left, right = st.columns([1.55, 1.0], gap="large")
 
     with left:
         ctrl1, ctrl2 = st.columns([1.4, 1.0])
         selected = ctrl1.radio(
-            "Crypto",
+            "Coin",
             symbols,
             horizontal=True,
             format_func=coin_short,
@@ -260,8 +234,8 @@ def render_overview() -> None:
             key="ov_coin",
         )
         win_label = ctrl2.radio(
-            "Fenêtre",
-            ["6 heures", "24 heures", "48 heures"],
+            "Window",
+            ["6 Hours", "24 Hours", "48 Hours"],
             horizontal=True,
             label_visibility="collapsed",
             key="ov_win",
@@ -269,11 +243,11 @@ def render_overview() -> None:
         hours = int(win_label.split()[0])
 
         if anchor is None:
-            st.info("En attente des données en direct...")
+            st.info("Waiting for live streaming data...")
         else:
             hist = _load_history(anchor, hours, selected)
             if hist.empty:
-                st.info(f"Aucune donnée intrajournalière sur les dernières {hours} h pour {coin_name(selected)}.")
+                st.info(f"No intraday points in the last {hours} hours for {coin_name(selected)}.")
             else:
                 fig = make_subplots(
                     rows=2,
@@ -281,29 +255,26 @@ def render_overview() -> None:
                     shared_xaxes=True,
                     row_heights=[0.60, 0.40],
                     vertical_spacing=0.16,
-                    subplot_titles=(
-                        f"Cours {coin_name(selected)} (USDT)",
-                        "Activité du marché par rapport à la normale (z-score)",
-                    ),
+                    subplot_titles=(f"{coin_name(selected)} Price (USDT)", "Trading Activity vs Normal Baseline (z-score)"),
                 )
                 fig.add_trace(
-                    go.Scatter(x=hist["window_end"], y=hist["close"], name="Cours", mode="lines", line=dict(color="#3B82F6", width=2.2)),
+                    go.Scatter(x=hist["window_end"], y=hist["close"], name="Price", mode="lines", line=dict(color="#3B82F6", width=2.2)),
                     row=1, col=1,
                 )
                 fig.add_trace(
-                    go.Scatter(x=hist["window_end"], y=hist["z_vol"], name="Ampleur des variations", mode="lines", line=dict(color="#F59E0B", width=1.6)),
+                    go.Scatter(x=hist["window_end"], y=hist["z_vol"], name="Price Swings", mode="lines", line=dict(color="#F59E0B", width=1.6)),
                     row=2, col=1,
                 )
                 fig.add_trace(
-                    go.Scatter(x=hist["window_end"], y=hist["z_volume"], name="Pic de volume", mode="lines", line=dict(color="#10B981", width=1.6)),
+                    go.Scatter(x=hist["window_end"], y=hist["z_volume"], name="Volume Surge", mode="lines", line=dict(color="#10B981", width=1.6)),
                     row=2, col=1,
                 )
-                fig.add_hline(y=2, line_dash="dash", line_color="#EF4444", row=2, col=1, annotation_text="Seuil d'activité inhabituelle")
+                fig.add_hline(y=2, line_dash="dash", line_color="#EF4444", row=2, col=1, annotation_text="Unusual Spike")
                 apply_clean_layout(fig, height=470, show_legend=True, bottom_legend=True)
                 fig.update_layout(margin=dict(l=14, r=14, t=48, b=72))
                 fig.update_annotations(yshift=6)
                 fig.update_yaxes(title_text="USDT", row=1, col=1)
-                fig.update_yaxes(title_text="Écart", row=2, col=1)
+                fig.update_yaxes(title_text="Z-score", row=2, col=1)
                 st.plotly_chart(fig, width="stretch")
 
             all_hist = _load_history(anchor, 24)
@@ -313,48 +284,48 @@ def render_overview() -> None:
                 all_hist["prev_alert"] = all_hist.groupby("symbol")["is_alert"].shift(fill_value=False)
                 spikes = all_hist[all_hist["is_alert"] & ~all_hist["prev_alert"]].sort_values("window_end", ascending=False)
                 if spikes.empty:
-                    st.caption("Aucun pic de volatilité inhabituel détecté sur BTC, ETH ou SOL au cours des dernières 24 heures.")
+                    st.caption("No unusual volatility spikes detected across BTC, ETH, or SOL in the last 24 hours.")
                 else:
-                    st.markdown("**Pics d'activité inhabituels récents (24 h)**")
+                    st.markdown("**Recent Unusual Market Spikes (Last 24h)**")
                     show_sp = pd.DataFrame(
                         {
-                            "Heure (UTC)": spikes["window_end"].dt.strftime("%Y-%m-%d %H:%M"),
-                            "Crypto": spikes["symbol"].map(coin_short),
-                            "Intensité": spikes["level"].map(lambda x: "Pic majeur" if x == "extreme" else "Activité élevée"),
-                            "Prix (USDT)": spikes["close"].round(2),
+                            "Time (UTC)": spikes["window_end"].dt.strftime("%Y-%m-%d %H:%M"),
+                            "Coin": spikes["symbol"].map(coin_short),
+                            "Intensity": spikes["level"].map(lambda x: "Major Spike" if x == "extreme" else "Elevated"),
+                            "Price": spikes["close"].round(2),
                         }
                     ).head(8)
                     st.dataframe(show_sp, hide_index=True, width="stretch")
 
     with right:
-        st.markdown("**Dernières actualités & climat médiatique**")
+        st.markdown("**Latest Market News & FinBERT Sentiment**")
         news_filter_label = st.radio(
-            "Filtrer les actus",
-            ["Toutes", "BTC", "ETH", "SOL", "Économie"],
+            "Filter News",
+            ["All", "BTC", "ETH", "SOL", "Economy"],
             horizontal=True,
             label_visibility="collapsed",
             key="ov_news_filter",
         )
-        filter_map = {"Toutes": "ALL", "BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "Économie": "MACRO"}
+        filter_map = {"All": "ALL", "BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "Economy": "MACRO"}
         articles = load_recent_articles(coin_filter=filter_map[news_filter_label], limit=10)
         if not articles:
-            st.info("Les actualités sont en cours de collecte en arrière-plan — revenez dans quelques instants.")
+            st.info("News headlines are populating in the background — check back shortly.")
         else:
             for art in articles:
-                title_safe = html.escape(art.get("title", "Article de marché"))
+                title_safe = html.escape(art.get("title", "Market article"))
                 url_safe = html.escape(art.get("url", "#"))
                 domain_safe = html.escape(art.get("domain", ""))
                 age_txt = format_age(art.get("published_at"))
                 tags = [c.replace("USDT", "") for c in art.get("coins", []) if c][:2]
-                cat_raw = str(art.get("category", "news")).lower()
-                tag_txt = " · ".join(tags) if tags else CAT_FR.get(cat_raw, cat_raw.title())
+                tag_txt = " · ".join(tags) if tags else art.get("category", "News").title()
+                pill = tone_pill(art.get("tone"), art.get("finbert_label"), art.get("finbert_score"))
                 st.markdown(
                     f"""
                     <div class="cp-news-item">
                       <div><a href="{url_safe}" target="_blank" rel="noopener noreferrer">{title_safe}</a></div>
                       <div style="margin-top:6px;font-size:0.78rem;color:#94A3B8;display:flex;align-items:center;justify-content:space-between;">
                         <span>{domain_safe} · {tag_txt} · {age_txt}</span>
-                        <span>{tone_pill(art.get("tone"))}</span>
+                        <span>{pill}</span>
                       </div>
                     </div>
                     """,

@@ -1,5 +1,7 @@
 """Spark Gold job: daily Bull/Bear regimes, Market Health Status, Valuation & Empirical Odds."""
+import math
 import os
+from collections import defaultdict
 from datetime import datetime, timezone
 
 from pymongo import ASCENDING, MongoClient, UpdateOne
@@ -117,18 +119,35 @@ def main():
         "DFF", "DFEDTARU", "T10Y2Y", "CPIAUCSL", "PCEPI", "PPIACO",
         "DGS10", "DGS2", "VIXCLS", "DTWEXBGS", "BAMLH0A0HYM2", "WALCL", "M2SL",
     )
+    # Conservative point-in-time publication lags (in days from observation/period-start date)
+    # so zero future-published FRED data leaks into earlier trading days.
+    pub_lag_groups = (
+        (1, ("DFF", "DFEDTARU", "T10Y2Y", "DGS10", "DGS2", "VIXCLS", "DTWEXBGS", "BAMLH0A0HYM2")),
+        (2, ("WALCL",)),
+        (45, ("CPIAUCSL", "PPIACO")),
+        (60, ("PCEPI", "M2SL")),
+    )
     macro_daily_schema = T.StructType(
         [T.StructField("date", T.StringType())]
         + [T.StructField(c, T.DoubleType()) for c in macro_daily_cols]
     )
-    macro_daily = spark.read.format("mongodb").option("collection", "macro_daily").schema(macro_daily_schema).load()
+    macro_daily = spark.read.format("mongodb").option("collection", "macro_daily").schema(macro_daily_schema).load().cache()
 
-    # Forward-fill daily macro series cleanly via last(ignorenulls=True)
     df = (
         df.join(macro_days, df["date"] == macro_days["event_date"], "left")
         .drop("event_date")
-        .join(macro_daily, "date", "left")
     )
+    for lag_days, cols_tuple in pub_lag_groups:
+        shifted = (
+            macro_daily.select("date", *cols_tuple)
+            .withColumn("avail_date", F.date_format(F.date_add(F.to_date("date"), lag_days), "yyyy-MM-dd"))
+            .groupBy("avail_date")
+            .agg(*[F.max(c).alias(c) for c in cols_tuple])
+            .withColumnRenamed("avail_date", "date")
+        )
+        df = df.join(shifted, "date", "left")
+    macro_daily.unpersist()
+
     ff_win = Window.partitionBy("symbol").orderBy("day_idx").rowsBetween(Window.unboundedPreceding, 0)
     for col_name in macro_daily_cols:
         df = df.withColumn(col_name, F.last(col_name, ignorenulls=True).over(ff_win))
@@ -190,10 +209,36 @@ def main():
         unique=True,
         name="uniq_val_bucket",
     )
-    odds_rows = odds_df.collect()
+    odds_rows = [r.asDict() for r in odds_df.collect()]
+    # Compute exact non-overlapping 30d independent period count & 95% confidence margin per bucket
+    by_bucket_days = defaultdict(list)
+    for r in reg_rows:
+        if r["fwd_ret_30d"] is not None:
+            by_bucket_days[(r["symbol"], r["market_health"], r["valuation_label"])].append(r["date"])
+
+    indep_stats = {}
+    for bkey, dates_list in by_bucket_days.items():
+        dates_sorted = sorted(dates_list)
+        count_indep = 0
+        last_dt = None
+        for ds in dates_sorted:
+            cur_dt = datetime.strptime(ds, "%Y-%m-%d")
+            if last_dt is None or (cur_dt - last_dt).days >= 30:
+                count_indep += 1
+                last_dt = cur_dt
+        indep_stats[bkey] = count_indep
+
+    enriched_odds = []
+    for od in odds_rows:
+        bkey = (od["symbol"], od["market_health"], od["valuation_label"])
+        n_indep = max(1, indep_stats.get(bkey, max(1, int(od["n_days"] // 30))))
+        p = float(od["win_rate_30d"] or 0.5)
+        ci95 = 1.96 * math.sqrt(max(p * (1.0 - p), 0.01) / n_indep)
+        enriched_odds.append({**od, "n_indep_30d": n_indep, "ci95_30d": round(ci95, 4), "updated_at": now})
+
     odds_coll.delete_many({})
-    if odds_rows:
-        odds_coll.insert_many([{**r.asDict(), "updated_at": now} for r in odds_rows])
+    if enriched_odds:
+        odds_coll.insert_many(enriched_odds)
 
     print(f"Stored {len(reg_rows)} daily regime rows and {len(odds_rows)} valuation odds buckets.", flush=True)
     df_out.unpersist()

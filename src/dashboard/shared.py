@@ -1,4 +1,4 @@
-"""Aides partagées, libellés en français, style CSS et requêtes MongoDB pour CryptoPulse."""
+"""Shared English investor UI labels, chart spacing helpers, CSS theme, and MongoDB queries."""
 from __future__ import annotations
 
 import os
@@ -24,87 +24,68 @@ COIN_META: dict[str, tuple[str, str]] = {
     "SOLUSDT": ("Solana", "SOL"),
 }
 
-# Clé interne -> (Libellé clair, description courte, fond badge, texte badge)
+# Internal key -> (Neutral plain-English label, short explanation, badge bg, badge fg)
 HEALTH_UI: dict[str, tuple[str, str, str, str]] = {
     "Calm / Bull": (
-        "Tendance haussière saine",
-        "Évolue au-dessus de sa moyenne 200 jours dans un climat calme.",
+        "Steady Uptrend",
+        "Trading above its 200-day average in relatively calm conditions.",
         "#064E3B",
         "#6EE7B7",
     ),
     "Euphoria / Overheated": (
-        "Rallye surchauffé",
-        "Forte hausse très au-dessus de la tendance — risque de repli accru.",
+        "Extended Rally",
+        "Far above its 200-day trend — historically prone to sharper pullbacks.",
         "#78350F",
         "#FDE68A",
     ),
     "Neutral / Sideways": (
-        "Marché calme / latéral",
-        "Évolue dans une fourchette sans tendance marquée.",
+        "Calm / Range-Bound",
+        "Moving sideways without a strong directional trend.",
         "#1E293B",
         "#CBD5E1",
     ),
     "Bear / Downtrend": (
-        "Tendance baissière",
-        "Reste sous sa moyenne 200 jours — climat prudent sur le marché.",
+        "Downtrend",
+        "Trading below its 200-day average — cautious market backdrop.",
         "#451A1A",
         "#FCA5A5",
     ),
     "High Stress": (
-        "Turbulences élevées",
-        "Variations et volumes plus agités que d'habitude — vigilance requise.",
+        "Elevated Turbulence",
+        "Larger price swings and heavier volume than usual — caution advised.",
         "#713F12",
         "#FDE047",
     ),
     "Panic / Capitulation": (
-        "Mouvement de panique",
-        "Pic extrême de volatilité et forte baisse — forte nervosité.",
+        "Extreme Stress",
+        "Severe volatility spike and rapid downside pressure.",
         "#7F1D1D",
         "#FECACA",
     ),
 }
 
+# Purely historical relative-position labels (informational only, not buy/sell advice)
 VALUATION_UI: dict[str, tuple[str, str, str]] = {
-    "Deep Discount": ("Décote importante", "#064E3B", "#6EE7B7"),
-    "Cheap": ("Sous la moyenne", "#14532D", "#86EFAC"),
-    "Fair Value": ("Prix équilibré", "#1E3A8A", "#93C5FD"),
-    "Extended": ("Au-dessus de la moyenne", "#78350F", "#FCD34D"),
-    "Overheated": ("Très élevé / Surchauffé", "#7F1D1D", "#FCA5A5"),
+    "Deep Discount": ("Lower Historical Range", "#064E3B", "#6EE7B7"),
+    "Cheap": ("Below 1-Year Median", "#14532D", "#86EFAC"),
+    "Fair Value": ("Mid Historical Range", "#1E3A8A", "#93C5FD"),
+    "Extended": ("Above 1-Year Median", "#78350F", "#FCD34D"),
+    "Overheated": ("Upper Historical Range", "#7F1D1D", "#FCA5A5"),
 }
 
 ACTIVITY_UI: dict[str, tuple[str, str, str]] = {
-    "normal": ("Activité calme", "#064E3B", "#6EE7B7"),
-    "high": ("Activité soutenue", "#78350F", "#FCD34D"),
-    "extreme": ("Pic inhabituel", "#7F1D1D", "#FCA5A5"),
+    "normal": ("Calm Activity", "#064E3B", "#6EE7B7"),
+    "high": ("Elevated Activity", "#78350F", "#FCD34D"),
+    "extreme": ("Unusual Spike", "#7F1D1D", "#FCA5A5"),
 }
 
-FEATURE_LABELS: dict[str, str] = {
-    "ret_1d": "Variation sur 1 jour",
-    "ret_3d": "Dynamique sur 3 jours",
-    "ret_7d": "Dynamique sur 7 jours",
-    "ret_30d": "Tendance sur 30 jours",
-    "realized_vol": "Amplitude des prix récente",
-    "vol_z_30d": "Volatilité vs moyenne 30j",
-    "volume_z_30d": "Volume d'échange vs moyenne 30j",
-    "range_pct": "Écart haut–bas journalier",
-    "rsi_14": "Indice de force relative (RSI 14j)",
-    "close_to_sma50": "Écart à la moyenne 50 jours",
-    "mayer_multiple": "Écart à la moyenne 200 jours",
-    "price_pct_365d": "Position dans la fourchette 1 an",
-    "drawdown_ath_pct": "Recul depuis le record historique",
-    "dff_val": "Taux directeur US (Fed)",
-    "dff_chg_30d": "Variation des taux sur 30 jours",
-    "t10y2y_val": "Courbe des taux US (10a–2a)",
-    "cpi_chg_30d": "Tendance de l'inflation US",
-    "is_macro_flag": "Jour d'annonce économique US",
-    "vix_val": "Peur des marchés actions (VIX)",
-    "dxy_val": "Force du Dollar US (DXY)",
-    "hy_spread_val": "Tension sur le crédit (High Yield)",
-    "dgs10_val": "Taux d'emprunt US à 10 ans",
-    "walcl_chg_30d": "Liquidité de la Fed (30j)",
-    "news_articles": "Volume d'articles crypto",
-    "news_tone": "Ton des actualités crypto",
-    "macro_news_tone": "Ton des actualités économiques",
+DRIVER_GROUP_LABELS: dict[str, str] = {
+    "price_technicals": "Price Trend, Momentum & Volatility (RSI, MACD, 200d)",
+    "market_regime": "Market Cycle & Historical Position",
+    "macro_fred_lagged": "Lagged US Macro & Liquidity (Rates, M2, VIX, DXY)",
+    "finbert_news": "FinBERT & GDELT News Sentiment",
+    "btc_cross_asset": "Bitcoin Market Leadership & Co-Movement",
+    "macro_calendar": "Upcoming Scheduled US Economic Releases",
 }
 
 TITLE_FILTER_REGEX: dict[str, str] = {
@@ -150,27 +131,36 @@ def pill_html(label: str, bg: str, fg: str) -> str:
     )
 
 
-def tone_pill(tone: float | None) -> str:
+def tone_pill(tone: float | None, finbert_label: str | None = None, finbert_score: float | None = None) -> str:
+    """Display FinBERT ML sentiment when available, otherwise fall back cleanly to GDELT tone."""
+    if finbert_score is not None:
+        lbl = (finbert_label or "neutral").lower()
+        if lbl == "positive" or finbert_score >= 0.25:
+            return pill_html(f"FinBERT: Positive ({finbert_score:+.2f})", "#064E3B", "#6EE7B7")
+        if lbl == "negative" or finbert_score <= -0.25:
+            return pill_html(f"FinBERT: Negative ({finbert_score:+.2f})", "#7F1D1D", "#FCA5A5")
+        return pill_html("FinBERT: Neutral", "#1E293B", "#CBD5E1")
+
     if tone is None:
-        return pill_html("Neutre", "#1E293B", "#CBD5E1")
+        return pill_html("Neutral", "#1E293B", "#CBD5E1")
     if tone >= 0.8:
-        return pill_html("Positif", "#064E3B", "#6EE7B7")
+        return pill_html("Positive Tone", "#064E3B", "#6EE7B7")
     if tone <= -1.2:
-        return pill_html("Négatif", "#7F1D1D", "#FCA5A5")
-    return pill_html("Mitigé / Neutre", "#1E293B", "#CBD5E1")
+        return pill_html("Negative Tone", "#7F1D1D", "#FCA5A5")
+    return pill_html("Mixed / Neutral", "#1E293B", "#CBD5E1")
 
 
 def format_age(dt: datetime | None) -> str:
     if dt is None:
-        return "n/d"
+        return "n/a"
     t = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     mins = max(0, int((utc_now() - t).total_seconds() // 60))
     if mins < 60:
-        return f"il y a {mins} min"
+        return f"{mins}m ago"
     hrs = mins // 60
     if hrs < 48:
-        return f"il y a {hrs} h"
-    return f"il y a {hrs // 24} j"
+        return f"{hrs}h ago"
+    return f"{hrs // 24}d ago"
 
 
 def apply_clean_layout(
@@ -187,10 +177,10 @@ def apply_clean_layout(
         "plot_bgcolor": "rgba(0,0,0,0)",
         "height": height,
         "showlegend": show_legend,
-        "margin": dict(l=14, r=14, t=70 if title_text else 42, b=68 if (show_legend and bottom_legend) else 24),
+        "margin": dict(l=14, r=14, t=72 if title_text else 44, b=72 if (show_legend and bottom_legend) else 28),
     }
     if title_text:
-        layout_kwargs["title"] = dict(text=title_text, x=0.01, y=0.96, pad=dict(b=14))
+        layout_kwargs["title"] = dict(text=title_text, x=0.01, y=0.96, pad=dict(b=16))
     if show_legend and bottom_legend:
         layout_kwargs["legend"] = dict(
             orientation="h",
@@ -209,9 +199,9 @@ def inject_theme_css() -> None:
     st.markdown(
         """
         <style>
-        .block-container {padding-top: 1.5rem; padding-bottom: 2.2rem; max-width: 1400px;}
-        .block-container h2, .block-container h3 {margin-top: 1.25rem !important; margin-bottom: 0.75rem !important;}
-        .stPlotlyChart {margin-top: 0.35rem; margin-bottom: 0.85rem;}
+        .block-container {padding-top: 1.5rem; padding-bottom: 2.4rem; max-width: 1400px;}
+        .block-container h2, .block-container h3 {margin-top: 1.3rem !important; margin-bottom: 0.75rem !important;}
+        .stPlotlyChart {margin-top: 0.4rem; margin-bottom: 0.9rem;}
         .cp-card {
             background: #131924;
             border: 1px solid #1F2937;
@@ -221,7 +211,7 @@ def inject_theme_css() -> None:
         }
         .cp-title {font-size: 0.95rem; font-weight: 600; color: #94A3B8; margin-bottom: 4px;}
         .cp-price {font-size: 1.75rem; font-weight: 700; color: #F8FAFC; line-height: 1.15;}
-        .cp-sub {font-size: 0.83rem; color: #94A3B8; margin-top: 10px; line-height: 1.4;}
+        .cp-sub {font-size: 0.83rem; color: #94A3B8; margin-top: 10px; line-height: 1.45;}
         .cp-macro-pill {
             background: #131924;
             border: 1px solid #1F2937;
@@ -248,9 +238,9 @@ def inject_theme_css() -> None:
 def load_macro_snapshot() -> dict[str, Any]:
     """Latest US economy metrics from FRED/FOMC stored in MongoDB."""
     db = get_db()
-    rows = list(db["macro_daily"].find({}, {"_id": 0}).sort("date", -1).limit(35))
+    rows = list(db["macro_daily"].find({}, {"_id": 0}).sort("date", -1).limit(45))
     latest: dict[str, Any] = {}
-    for key in ("DFEDTARU", "VIXCLS", "DTWEXBGS", "T10Y2Y", "BAMLH0A0HYM2", "DGS10", "WALCL"):
+    for key in ("DFEDTARU", "VIXCLS", "DTWEXBGS", "T10Y2Y", "BAMLH0A0HYM2", "DGS10", "WALCL", "M2SL"):
         for r in rows:
             if r.get(key) is not None:
                 latest[key] = r[key]
@@ -275,7 +265,7 @@ def load_recent_articles(
     search_text: str = "",
     limit: int = 12,
 ) -> list[dict[str, Any]]:
-    """Fetch recent verified GDELT GKG headlines with URLs, clean filtering, and title deduplication."""
+    """Fetch recent verified GDELT GKG headlines with URLs, FinBERT sentiment, and title deduplication."""
     db = get_db()
     and_clauses: list[dict[str, Any]] = []
     if coin_filter in TITLE_FILTER_REGEX:

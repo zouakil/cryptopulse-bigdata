@@ -1,4 +1,4 @@
-"""Onglet 2 : Valeur de long terme, prévisions IA et matrice de confusion (Prédictions vs Réalité)."""
+"""Tab 2: Historical Price Context & Unified Chronos-2 AI Outlook (plain English, zero advice jargon)."""
 from __future__ import annotations
 
 import pandas as pd
@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.dashboard.shared import (
-    FEATURE_LABELS,
+    DRIVER_GROUP_LABELS,
     HEALTH_UI,
     VALUATION_UI,
     apply_clean_layout,
@@ -23,85 +23,54 @@ def _plot_fan(doc: dict, title: str, y_label: str) -> go.Figure:
     fc = pd.DataFrame(doc["forecast_points"])
     fig = go.Figure()
     fig.add_trace(
-        go.Scatter(x=hist["timestamp"], y=hist["actual"], name="Cours récent", line=dict(color="#94A3B8", width=2))
+        go.Scatter(x=hist["timestamp"], y=hist["actual"], name="Recent Price", line=dict(color="#94A3B8", width=2))
     )
-    fig.add_trace(go.Scatter(x=fc["timestamp"], y=fc["p90"], name="Borne haute", line=dict(width=0), showlegend=False))
+    fig.add_trace(go.Scatter(x=fc["timestamp"], y=fc["p90"], name="Upper 80%", line=dict(width=0), showlegend=False))
     fig.add_trace(
         go.Scatter(
             x=fc["timestamp"],
             y=fc["p10"],
-            name="Zone probable (80 %)",
+            name="Expected 80% Range",
             fill="tonexty",
             fillcolor="rgba(59, 130, 246, 0.22)",
             line=dict(width=0),
         )
     )
     fig.add_trace(
-        go.Scatter(x=fc["timestamp"], y=fc["p50"], name="Trajectoire médiane", line=dict(color="#3B82F6", dash="dash", width=2.4))
+        go.Scatter(x=fc["timestamp"], y=fc["p50"], name="Median AI Path", line=dict(color="#3B82F6", dash="dash", width=2.4))
     )
     apply_clean_layout(fig, title_text=title, height=390)
     fig.update_yaxes(title_text=y_label)
     return fig
 
 
-def _plot_confusion_matrix(cm: dict, target_key: str, model_label: str) -> go.Figure:
-    tn = int(cm.get("tn", 0))
-    fp = int(cm.get("fp", 0))
-    fn = int(cm.get("fn", 0))
-    tp = int(cm.get("tp", 0))
-    tot = max(1, tn + fp + fn + tp)
-
-    if target_key == "stress":
-        x_labels = ["Prédit : Calme", "Prédit : Turbulences"]
-        y_labels = ["Réalité : Calme", "Réalité : Turbulences"]
-        cell_texts = [
-            [
-                f"<b>{tn} j</b> ({tn / tot * 100:.0f} %)<br>✓ Calme bien anticipé",
-                f"<b>{fp} j</b> ({fp / tot * 100:.0f} %)<br>Fausse alerte",
-            ],
-            [
-                f"<b>{fn} j</b> ({fn / tot * 100:.0f} %)<br>Secousse manquée",
-                f"<b>{tp} j</b> ({tp / tot * 100:.0f} %)<br>✓ Secousse détectée",
-            ],
-        ]
-    else:
-        x_labels = ["Prédit : Baisse / neutre", "Prédit : Hausse"]
-        y_labels = ["Réalité : Baisse / neutre", "Réalité : Hausse"]
-        cell_texts = [
-            [
-                f"<b>{tn} j</b> ({tn / tot * 100:.0f} %)<br>✓ Prudence justifiée",
-                f"<b>{fp} j</b> ({fp / tot * 100:.0f} %)<br>Fausse hausse prédite",
-            ],
-            [
-                f"<b>{fn} j</b> ({fn / tot * 100:.0f} %)<br>Hausse manquée",
-                f"<b>{tp} j</b> ({tp / tot * 100:.0f} %)<br>✓ Hausse bien anticipée",
-            ],
-        ]
-
-    # Color green on correct diagonal (TN, TP) and amber/red intensity by share on errors
-    z_grid = [[tn, fp], [fn, tp]]
-    fig = go.Figure(
-        data=go.Heatmap(
-            z=z_grid,
-            x=x_labels,
-            y=y_labels,
-            text=cell_texts,
-            texttemplate="%{text}",
-            textfont=dict(size=13, color="#F8FAFC"),
-            colorscale=[[0.0, "#1E293B"], [0.5, "#1D4ED8"], [1.0, "#059669"]],
-            showscale=False,
-            hovertemplate="<b>%{y}</b><br>%{x}<br>%{text}<extra></extra>",
+def _plot_track_record(traj: list[dict], symbol: str) -> go.Figure:
+    """Visual comparison of past non-overlapping out-of-sample AI corridors vs actual market prices."""
+    tdf = pd.DataFrame(traj)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=tdf["timestamp"], y=tdf["p90"], name="Upper AI Range", line=dict(width=0), showlegend=False))
+    fig.add_trace(
+        go.Scatter(
+            x=tdf["timestamp"],
+            y=tdf["p10"],
+            name="Past AI 80% Corridor",
+            fill="tonexty",
+            fillcolor="rgba(59, 130, 246, 0.18)",
+            line=dict(width=0),
         )
+    )
+    fig.add_trace(
+        go.Scatter(x=tdf["timestamp"], y=tdf["p50"], name="Past AI Median Forecast", line=dict(color="#3B82F6", dash="dot", width=2.0))
+    )
+    fig.add_trace(
+        go.Scatter(x=tdf["timestamp"], y=tdf["actual"], name="What Actually Happened", line=dict(color="#10B981", width=2.2))
     )
     apply_clean_layout(
         fig,
-        title_text=f"Matrice de confusion — {model_label}",
-        height=340,
-        show_legend=False,
+        title_text=f"Past Out-of-Sample AI Forecasts vs Actual {coin_short(symbol)} Price (No Future Data Used)",
+        height=390,
     )
-    fig.update_layout(margin=dict(l=14, r=14, t=72, b=32))
-    fig.update_xaxes(side="top")
-    fig.update_yaxes(autorange="reversed")
+    fig.update_yaxes(title_text="USDT")
     return fig
 
 
@@ -109,18 +78,21 @@ def render_valuation_ai() -> None:
     db = get_db()
     symbols = available_symbols()
     symbol = st.radio(
-        "Sélectionner une crypto",
+        "Select Coin",
         symbols,
         horizontal=True,
         format_func=coin_name,
         label_visibility="collapsed",
         key="val_coin",
     )
-    st.caption("Contexte historique pédagogique (2017–2026) et probabilités estimées par l'IA — ceci n'est pas un conseil financier.")
+    st.caption(
+        "Historical statistical context (2017–2026) and unified Chronos-2 AI forecasts with lagged macro & FinBERT news — "
+        "informational only, not financial advice."
+    )
 
     rows = list(db["market_regimes"].find({"symbol": symbol}, {"_id": 0}).sort("date", 1))
     if not rows:
-        st.info("Les indicateurs de valorisation sont encore en cours de calcul. Revenez dans un instant.")
+        st.info("Historical regime context is still processing. Check back shortly.")
         return
 
     df = pd.DataFrame(rows)
@@ -140,75 +112,82 @@ def render_valuation_ai() -> None:
         {"_id": 0},
     )
 
+    # ---- Section 1: Historical Price Context ----
+    st.subheader(f"Historical Price Context — {coin_name(symbol)}")
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Position sur 1 an", f"{latest['price_pct_365d']:.0f}% de la plage annuelle", delta=v_label)
-    k2.metric("Écart vs moyenne 200 j", f"{vs_200:+.1f}%" if vs_200 is not None else "n/d", delta=h_label)
-    k3.metric("Recul depuis le record (ATH)", f"{dd:.1f}%" if pd.notna(dd) else "n/d")
+    k1.metric("1-Year Price Position", f"{latest['price_pct_365d']:.0f}% of 1y range", delta=v_label)
+    k2.metric("Vs 200-Day Average", f"{vs_200:+.1f}%" if vs_200 is not None else "n/a", delta=h_label)
+    k3.metric("Below All-Time High", f"{dd:.1f}%" if pd.notna(dd) else "n/a")
     if odds:
+        n_indep = int(odds.get("n_indep_30d") or max(1, round(odds["n_days"] / 30)))
+        ci_pts = int(round((odds.get("ci95_30d") or 0.0) * 100))
+        win30 = int(round(odds["win_rate_30d"] * 100))
         k4.metric(
-            "Fréquence de hausse à 30 j",
-            f"{odds['win_rate_30d'] * 100:.0f}%",
-            delta=f"Médiane : {odds['median_ret_30d'] * 100:+.1f}% ({odds['n_days']} j)",
+            "Historical 30d Up-Rate",
+            f"{win30}% ± {ci_pts}%",
+            delta=f"{n_indep} indep. periods ({odds['n_days']} overlapping days)",
         )
     else:
-        k4.metric("Fréquence de hausse à 30 j", "Calcul en cours")
+        k4.metric("Historical 30d Up-Rate", "Building data")
 
-    # Cours historique vs moyenne 200 jours
     fig_cycle = go.Figure()
-    fig_cycle.add_trace(go.Scatter(x=df["date_dt"], y=df["close"], name="Cours", line=dict(color="#3B82F6", width=2)))
+    fig_cycle.add_trace(go.Scatter(x=df["date_dt"], y=df["close"], name="Price", line=dict(color="#3B82F6", width=2)))
     if "sma_200" in df.columns and df["sma_200"].notna().any():
-        fig_cycle.add_trace(
-            go.Scatter(x=df["date_dt"], y=df["sma_200"], name="Tendance moyenne 200 jours", line=dict(color="#F59E0B", dash="dash"))
-        )
+        fig_cycle.add_trace(go.Scatter(x=df["date_dt"], y=df["sma_200"], name="200-Day Average Trend", line=dict(color="#F59E0B", dash="dash")))
     apply_clean_layout(
         fig_cycle,
-        title_text=f"{coin_name(symbol)} — Cours pluriannuel vs tendance de long terme",
-        height=410,
+        title_text=f"{coin_name(symbol)} Multi-Year Price vs 200-Day Trend",
+        height=400,
     )
-    fig_cycle.update_yaxes(type="log", title="Prix (USDT, échelle log)")
+    fig_cycle.update_yaxes(type="log", title="Price (USDT, log scale)")
     st.plotly_chart(fig_cycle, width="stretch")
 
-    # Tableau de probabilités historiques + boîte à moustaches 30 j
     c_left, c_right = st.columns([1.2, 1.0], gap="large")
     with c_left:
-        st.markdown(f"**Comportement passé de {coin_short(symbol)} après des zones de prix similaires**")
+        st.markdown(f"**How {coin_short(symbol)} Moved After Similar Historical Zones (Informational Context)**")
         all_odds = list(db["valuation_odds"].find({"symbol": symbol}, {"_id": 0}))
         if all_odds:
             odf = pd.DataFrame(all_odds)
+            n_indep_col = (
+                odf["n_indep_30d"].fillna((odf["n_days"] / 30).clip(lower=1)).astype(int)
+                if "n_indep_30d" in odf.columns
+                else (odf["n_days"] / 30).clip(lower=1).astype(int)
+            )
+            ci_col = (
+                (odf["ci95_30d"].fillna(0.0) * 100).round(0).astype(int)
+                if "ci95_30d" in odf.columns
+                else pd.Series([0] * len(odf))
+            )
             show = pd.DataFrame(
                 {
-                    "Zone de prix": odf["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0]),
-                    "Climat de marché": odf["market_health"].map(lambda k: HEALTH_UI.get(k, (k,))[0]),
-                    "Jours observés": odf["n_days"],
-                    "Plus haut à 7 j": (odf["win_rate_7d"] * 100).round(0).astype(int).astype(str) + "%",
-                    "Plus haut à 30 j": (odf["win_rate_30d"] * 100).round(0).astype(int).astype(str) + "%",
-                    "Évolution médiane 30 j": odf["median_ret_30d"].map(lambda x: f"{x * 100:+.1f}%"),
-                    "Plus haut à 90 j": (odf["win_rate_90d"] * 100).round(0).astype(int).astype(str) + "%",
-                    "Évolution médiane 90 j": odf["median_ret_90d"].map(lambda x: f"{x * 100:+.1f}%"),
+                    "Price Range": odf["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0]),
+                    "Market State": odf["market_health"].map(lambda k: HEALTH_UI.get(k, (k,))[0]),
+                    "Indep. Periods (Days)": n_indep_col.astype(str) + " (~" + odf["n_days"].astype(str) + "d)",
+                    "30d Up-Rate (±95%)": (odf["win_rate_30d"] * 100).round(0).astype(int).astype(str) + "% ± " + ci_col.astype(str) + "%",
+                    "Typical 30d": odf["median_ret_30d"].map(lambda x: f"{x * 100:+.1f}%"),
+                    "Typical 90d": odf["median_ret_90d"].map(lambda x: f"{x * 100:+.1f}%"),
                 }
             )
             st.dataframe(show, hide_index=True, width="stretch")
+            st.caption("Overlapping daily windows share days across 30d horizons; confidence margins above reflect truly independent 30-day blocks.")
 
     with c_right:
         fwd_df = df.dropna(subset=["fwd_ret_30d"]).copy()
         if not fwd_df.empty:
-            fwd_df["Variation à 30 j (%)"] = fwd_df["fwd_ret_30d"] * 100.0
-            fwd_df["Zone de prix"] = fwd_df["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0])
-            order = [
-                VALUATION_UI[k][0]
-                for k in ("Deep Discount", "Cheap", "Fair Value", "Extended", "Overheated")
-            ]
+            fwd_df["Next 30d Change (%)"] = fwd_df["fwd_ret_30d"] * 100.0
+            fwd_df["Price Range"] = fwd_df["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0])
+            order = [VALUATION_UI[k][0] for k in ("Deep Discount", "Cheap", "Fair Value", "Extended", "Overheated")]
             fig_box = px.box(
                 fwd_df,
-                x="Zone de prix",
-                y="Variation à 30 j (%)",
-                color="Zone de prix",
-                category_orders={"Zone de prix": order},
+                x="Price Range",
+                y="Next 30d Change (%)",
+                color="Price Range",
+                category_orders={"Price Range": order},
             )
             fig_box.add_hline(y=0, line_dash="dot", line_color="#64748B")
             apply_clean_layout(
                 fig_box,
-                title_text="Distribution des rendements à 30 jours selon la zone de prix",
+                title_text="Spread of Past 30-Day Returns by Price Zone",
                 height=380,
                 show_legend=False,
             )
@@ -216,142 +195,118 @@ def render_valuation_ai() -> None:
 
     st.divider()
 
-    # ---- Section Prévisions IA ----
-    st.subheader(f"Prévisions IA & perspectives de risque — {coin_name(symbol)}")
-    ens = db["forecasts"].find_one({"symbol": symbol, "model": "ensemble_ml", "horizon": "7d"}, {"_id": 0})
-    c_14d = db["forecasts"].find_one({"symbol": symbol, "model": "chronos_bolt_price", "horizon": "14d"}, {"_id": 0})
-    c_24h = db["forecasts"].find_one({"symbol": symbol, "model": "chronos_bolt_price", "horizon": "24h"}, {"_id": 0})
+    # ---- Section 2: Unified Chronos-2 AI Forecast ----
+    st.subheader(f"Unified CryptoPulse AI Outlook — {coin_name(symbol)}")
+    c_14d = db["forecasts"].find_one({"symbol": symbol, "model": "chronos2", "horizon": "14d"}, {"_id": 0})
+    c_24h = db["forecasts"].find_one({"symbol": symbol, "model": "chronos2", "horizon": "24h"}, {"_id": 0})
 
-    if not ens and not c_14d:
-        st.info("Les prévisions IA apparaîtront dès que le calcul GPU sera terminé.")
+    if not c_14d:
+        st.info("Unified Chronos-2 LoRA forecasts will appear once the GPU forecast job finishes.")
         return
 
     a1, a2, a3, a4 = st.columns(4)
-    if c_14d and c_14d.get("forecast_points"):
+    if c_14d.get("forecast_points"):
         last_pt = c_14d["forecast_points"][-1]
-        a1.metric("Cours médian estimé (+14 j)", f"${last_pt['p50']:,.2f}")
-        a2.metric("Fourchette probable (+14 j)", f"${last_pt['p10']:,.0f} – ${last_pt['p90']:,.0f}")
-    if ens and "lightgbm" in ens:
-        lgb_p = ens["lightgbm"]["latest_prob_stress_7d"]
-        lstm_p = ens["bilstm_gpu"]["latest_prob_stress_7d"]
-        avg_stress = 0.5 * (lgb_p + lstm_p) * 100.0
-        risk_lbl = "Faible" if avg_stress < 25 else ("Modéré" if avg_stress < 55 else "Élevé")
-        up_avg = 0.5 * (ens["lightgbm"]["latest_prob_up_7d"] + ens["bilstm_gpu"]["latest_prob_up_7d"]) * 100.0
-        a3.metric("Risque de turbulences (7 j)", f"{avg_stress:.0f}%", delta=f"Niveau {risk_lbl.lower()}")
-        a4.metric("Probabilité de hausse à 7 j", f"{up_avg:.0f}%")
+        a1.metric("AI 14-Day Median Estimate", f"${last_pt['p50']:,.2f}")
+        a2.metric("Expected 14-Day 80% Range", f"${last_pt['p10']:,.0f} – ${last_pt['p90']:,.0f}")
+    risk_lbl = str(c_14d.get("turbulence_risk", "Moderate"))
+    up_prob = float(c_14d.get("up_prob_7d", 0.5)) * 100.0
+    a3.metric("7-Day Volatility Risk", f"{risk_lbl}", delta="Predicted swing regime")
+    a4.metric("7-Day Upside Odds (AI Band)", f"{up_prob:.0f}%", delta="Directional coin-flip uncertainty applies")
 
     fc1, fc2 = st.columns(2, gap="large")
     with fc1:
-        if c_14d:
-            st.plotly_chart(_plot_fan(c_14d, "Fourchette de prix attendue (+14 jours)", "USDT"), width="stretch")
+        st.plotly_chart(_plot_fan(c_14d, "Expected +14 Day Price Range (Chronos-2 + Macro/News)", "USDT"), width="stretch")
     with fc2:
         if c_24h:
-            st.plotly_chart(_plot_fan(c_24h, "Fourchette de prix attendue (+24 heures)", "USDT"), width="stretch")
+            st.plotly_chart(_plot_fan(c_24h, "Expected +24 Hour Price Range (Hourly Chronos-2)", "USDT"), width="stretch")
 
-    if ens and ens.get("lightgbm", {}).get("shap_top_features"):
-        sdf = pd.DataFrame(ens["lightgbm"]["shap_top_features"]).head(8).copy()
-        sdf["Facteur"] = sdf["feature"].map(lambda k: FEATURE_LABELS.get(k, k))
-        sdf = sdf.sort_values("importance_pct", ascending=True)
-        fig_drv = px.bar(
-            sdf,
-            x="importance_pct",
-            y="Facteur",
-            orientation="h",
-            labels={"importance_pct": "Part d'influence (%)", "Facteur": ""},
-        )
-        apply_clean_layout(
-            fig_drv,
-            title_text="Quels facteurs pèsent le plus dans l'analyse IA aujourd'hui ?",
-            height=360,
-            show_legend=False,
-        )
-        st.plotly_chart(fig_drv, width="stretch")
-
-    # ---- Section Vérification : Prédictions vs Réalité (Matrice de confusion) ----
+    # ---- Section 3: Everyday-Investor AI Track Record (Replaces Confusion Matrix) ----
     st.divider()
-    st.subheader(f"Le modèle a-t-il vu juste ? (Prédictions vs Réalité) — {coin_name(symbol)}")
-    if ens and "lightgbm" in ens:
-        split_date = ens.get("split_date", "2025-01-01")
+    st.subheader(f"AI Track Record — How Accurate Was It? ({coin_name(symbol)})")
+    tr = c_14d.get("track_record", {})
+    n_win = int(tr.get("windows") or 0)
+    embargo = int(tr.get("embargo_days") or 14)
+    train_end = tr.get("train_end_date", "2024-12-18")
+    split_date = tr.get("split_date", "2025-01-01")
+    st.caption(
+        f"Tested across **{n_win} independent non-overlapping 14-day windows** ({tr.get('test_days_covered', n_win * 14)} unseen days "
+        f"since {split_date}), after a strict **{embargo}-day purge gap** after training ended ({train_end}) — always compared against a naive baseline."
+    )
+
+    m1, m2, m3, m4 = st.columns(4)
+    # 1. Price Corridor Reliability
+    cov = (tr.get("p10_p90_coverage") or 0.0) * 100.0
+    m1.metric(
+        "Price Corridor Reliability",
+        f"{cov:.0f}% stayed inside zone",
+        delta="Target: 80% of real days",
+    )
+
+    # 2. Average Dollar Error vs Naive Flat Guess
+    mae_m = tr.get("mae_model")
+    mae_n = tr.get("mae_naive")
+    skill = float(tr.get("mae_skill_pct") or 0.0)
+    m2.metric(
+        "Price Error vs Simple Guess",
+        f"${mae_m:,.0f} avg error" if mae_m is not None else "n/a",
+        delta=f"{skill:+.1f}% vs flat guess (${mae_n:,.0f})" if mae_n else None,
+    )
+
+    # 3. Volatility / Turbulence Early Warning
+    n_turb = int(tr.get("n_turbulent") or 0)
+    n_caught = int(tr.get("n_caught") or 0)
+    naive_caught = int(tr.get("naive_caught") or 0)
+    m3.metric(
+        "Turbulence Early Warning",
+        f"Caught {n_caught} / {n_turb} spikes",
+        delta=f"Naive caught {naive_caught} / {n_turb} ({tr.get('n_false_alarms', 0)} AI false alarms)",
+    )
+
+    # 4. Direction Accuracy + Honest Statistical Edge Disclosure
+    dir_pct = (tr.get("dir_hit_rate") or 0.5) * 100.0
+    ci_pct = (tr.get("dir_ci95") or 0.14) * 100.0
+    naive_dir = (tr.get("naive_dir_rate") or 0.5) * 100.0
+    has_edge = abs(dir_pct - 50.0) > ci_pct
+    edge_note = f"vs {naive_dir:.0f}% naive guess (clear edge)" if has_edge else f"vs {naive_dir:.0f}% naive (±{ci_pct:.0f}% coin-flip margin)"
+    m4.metric(
+        f"14d Direction Calls (N={n_win})",
+        f"{dir_pct:.0f}% accurate",
+        delta=edge_note,
+    )
+
+    if c_24h and c_24h.get("track_record", {}).get("windows"):
+        tr24 = c_24h["track_record"]
         st.caption(
-            f"Évaluation hors échantillon depuis le {split_date} : pour chaque journée passée, les prédictions "
-            f"faites au jour J (sans connaître la suite) sont comparées au comportement réel observé entre J+1 et J+7."
-        )
-        sel1, sel2 = st.columns(2)
-        target_key = sel1.radio(
-            "Signal vérifié",
-            ["up", "stress"],
-            horizontal=True,
-            format_func=lambda k: "Tendance haussière à 7 jours" if k == "up" else "Alerte de turbulences à 7 jours",
-            key="val_cm_target",
-        )
-        model_key = sel2.radio(
-            "Modèle IA",
-            ["lightgbm", "bilstm_gpu"],
-            horizontal=True,
-            format_func=lambda m: "LightGBM (arbres)" if m == "lightgbm" else "Bi-LSTM (réseau profond GPU)",
-            key="val_cm_model",
+            f"**24-Hour Check ({tr24['windows']} non-overlapping days):** "
+            f"Median error **${tr24['mae_model']:,.1f}** vs naive **${tr24['mae_naive']:,.1f}** "
+            f"({tr24['mae_skill_pct']:+.1f}%), **{tr24['p10_p90_coverage'] * 100:.0f}%** inside 80% corridor, "
+            f"**{tr24['dir_hit_rate'] * 100:.0f}%** directional match."
         )
 
-        m_data = ens.get(model_key, {})
-        cm = m_data.get(f"{target_key}_cm")
-        acc = m_data.get(f"test_{target_key}_acc")
-        auc = m_data.get(f"test_{target_key}_auc")
-        naive_acc = ens.get("naive_baseline", {}).get(f"test_{target_key}_acc")
+    v_left, v_right = st.columns([1.35, 1.0], gap="large")
+    with v_left:
+        traj = c_14d.get("eval_trajectory")
+        if traj:
+            st.plotly_chart(_plot_track_record(traj, symbol), width="stretch")
 
-        if cm:
-            cm_left, cm_right = st.columns([1.3, 1.0], gap="large")
-            with cm_left:
-                model_lbl = "LightGBM" if model_key == "lightgbm" else "Bi-LSTM GPU"
-                st.plotly_chart(_plot_confusion_matrix(cm, target_key, model_lbl), width="stretch")
-
-            with cm_right:
-                tot_days = int(cm["tn"] + cm["fp"] + cm["fn"] + cm["tp"])
-                ok_days = int(cm["tn"] + cm["tp"])
-                st.markdown("**Bilan sur données réelles**")
-                r1, r2 = st.columns(2)
-                delta_naive = f"{(acc - naive_acc) * 100:+.1f} pts vs naïf" if (acc is not None and naive_acc is not None) else None
-                r1.metric("Prédictions exactes", f"{acc * 100:.1f}%" if acc is not None else "n/d", delta=delta_naive)
-                r2.metric("Score AUC (séparation)", f"{auc:.2f}" if auc is not None else "n/d", delta="0,50 = hasard")
-                r3, r4 = st.columns(2)
-                r3.metric("Jours vérifiés", f"{tot_days} j")
-                r4.metric("Bonnes réponses", f"{ok_days} / {tot_days}")
-                if naive_acc is not None:
-                    st.caption(
-                        f"Référence naïve (prédire simplement que demain ressemble à aujourd'hui) : "
-                        f"**{naive_acc * 100:.1f} %** de réussite sur la même période."
-                    )
-        else:
-            st.info("La matrice de confusion sera disponible dès le prochain passage du calcul IA.")
-
-    # Vérification Chronos-Bolt (prévisions de prix glissantes)
-    bt_14 = c_14d.get("backtest", {}) if c_14d else {}
-    bt_24 = c_24h.get("backtest", {}) if c_24h else {}
-    if bt_14.get("mae_chronos") is not None or bt_24.get("mae_chronos") is not None:
-        st.markdown("**Vérification des fourchettes de prix Chronos-Bolt (fenêtres réelles passées)**")
-        b_cols = st.columns(4)
-        if bt_14.get("mae_chronos") is not None:
-            b_cols[0].metric(
-                "Erreur médiane (+14 j)",
-                f"${bt_14['mae_chronos']:,.0f}",
-                delta=f"Naïf : ${bt_14['mae_naive']:,.0f}" if bt_14.get("mae_naive") else None,
-                delta_color="inverse",
+    with v_right:
+        drivers = c_14d.get("driver_importance")
+        if drivers:
+            ddf = pd.DataFrame(drivers).copy()
+            ddf["Driver"] = ddf["group"].map(lambda g: DRIVER_GROUP_LABELS.get(g, g))
+            ddf = ddf.sort_values("importance_pct", ascending=True)
+            fig_drv = px.bar(
+                ddf,
+                x="importance_pct",
+                y="Driver",
+                orientation="h",
+                labels={"importance_pct": "Chronos-2 Sensitivity Share (%)", "Driver": ""},
             )
-            cov14 = bt_14.get("p10_p90_coverage")
-            b_cols[1].metric(
-                "Prix dans la zone 80 % (+14 j)",
-                f"{cov14 * 100:.0f}%" if cov14 is not None else "n/d",
-                delta=f"Direction exacte : {bt_14['dir_hit_rate'] * 100:.0f}%" if bt_14.get("dir_hit_rate") is not None else None,
+            apply_clean_layout(
+                fig_drv,
+                title_text="What Moves the AI Model Most?",
+                height=390,
+                show_legend=False,
             )
-        if bt_24.get("mae_chronos") is not None:
-            b_cols[2].metric(
-                "Erreur médiane (+24 h)",
-                f"${bt_24['mae_chronos']:,.1f}",
-                delta=f"Naïf : ${bt_24['mae_naive']:,.1f}" if bt_24.get("mae_naive") else None,
-                delta_color="inverse",
-            )
-            cov24 = bt_24.get("p10_p90_coverage")
-            b_cols[3].metric(
-                "Prix dans la zone 80 % (+24 h)",
-                f"{cov24 * 100:.0f}%" if cov24 is not None else "n/d",
-                delta=f"Direction exacte : {bt_24['dir_hit_rate'] * 100:.0f}%" if bt_24.get("dir_hit_rate") is not None else None,
-            )
+            st.plotly_chart(fig_drv, width="stretch")

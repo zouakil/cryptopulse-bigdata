@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from pymongo import MongoClient, UpdateOne
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.news.finbert_sentiment import annotate_article_dicts  # noqa: E402
 from src.news.gdelt_client import fetch_latest_live_gkg  # noqa: E402
 
 load_dotenv()
@@ -46,6 +47,10 @@ def poll_once(producer: Producer, db) -> tuple[int, int]:
         producer.flush(15)
 
     if art_rows:
+        try:
+            annotate_article_dicts(art_rows)
+        except Exception as exc:
+            log.warning("FinBERT annotation skipped cleanly: %s", exc)
         art_ops = [UpdateOne({"url": a["url"]}, {"$set": a}, upsert=True) for a in art_rows]
         db["news_articles"].bulk_write(art_ops, ordered=False)
 
