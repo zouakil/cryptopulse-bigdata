@@ -1,4 +1,4 @@
-"""Tab 2: Historical Price Context & Unified Chronos-2 AI Outlook (plain English, zero advice jargon)."""
+"""Tab 2: Simple Historical Context, AI Forecast & Easy-to-Read Past Accuracy Check."""
 from __future__ import annotations
 
 import pandas as pd
@@ -26,19 +26,19 @@ def _plot_fan(doc: dict, title: str, y_label: str) -> go.Figure:
     fig.add_trace(
         go.Scatter(x=hist["timestamp"], y=hist["actual"], name="Recent Price", line=dict(color="#94A3B8", width=2))
     )
-    fig.add_trace(go.Scatter(x=fc["timestamp"], y=fc["p90"], name="Upper 80%", line=dict(width=0), showlegend=False))
+    fig.add_trace(go.Scatter(x=fc["timestamp"], y=fc["p90"], name="Upper Range", line=dict(width=0), showlegend=False))
     fig.add_trace(
         go.Scatter(
             x=fc["timestamp"],
             y=fc["p10"],
-            name="Expected 80% Range",
+            name="Likely Zone (80%)",
             fill="tonexty",
             fillcolor="rgba(59, 130, 246, 0.22)",
             line=dict(width=0),
         )
     )
     fig.add_trace(
-        go.Scatter(x=fc["timestamp"], y=fc["p50"], name="Median AI Path", line=dict(color="#3B82F6", dash="dash", width=2.4))
+        go.Scatter(x=fc["timestamp"], y=fc["p50"], name="Middle Forecast", line=dict(color="#3B82F6", dash="dash", width=2.4))
     )
     apply_clean_layout(fig, title_text=title, height=390)
     fig.update_yaxes(title_text=y_label)
@@ -46,32 +46,32 @@ def _plot_fan(doc: dict, title: str, y_label: str) -> go.Figure:
 
 
 def _plot_track_record(traj: list[dict], symbol: str) -> go.Figure:
-    """Visual comparison of past non-overlapping out-of-sample AI corridors vs actual market prices."""
+    """Compare what the AI predicted in 2025-2026 against what actually happened afterward."""
     tdf = pd.DataFrame(traj)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=tdf["timestamp"], y=tdf["p90"], name="Upper AI Range", line=dict(width=0), showlegend=False))
+    fig.add_trace(go.Scatter(x=tdf["timestamp"], y=tdf["p90"], name="Upper Forecast", line=dict(width=0), showlegend=False))
     fig.add_trace(
         go.Scatter(
             x=tdf["timestamp"],
             y=tdf["p10"],
-            name="Past AI 80% Corridor",
+            name="AI Expected Range (80%)",
             fill="tonexty",
             fillcolor="rgba(59, 130, 246, 0.18)",
             line=dict(width=0),
         )
     )
     fig.add_trace(
-        go.Scatter(x=tdf["timestamp"], y=tdf["p50"], name="Past AI Median Forecast", line=dict(color="#3B82F6", dash="dot", width=2.0))
+        go.Scatter(x=tdf["timestamp"], y=tdf["p50"], name="AI Middle Prediction", line=dict(color="#3B82F6", dash="dot", width=1.9))
     )
     fig.add_trace(
-        go.Scatter(x=tdf["timestamp"], y=tdf["actual"], name="What Actually Happened", line=dict(color="#10B981", width=2.2))
+        go.Scatter(x=tdf["timestamp"], y=tdf["actual"], name="Real Price That Happened", line=dict(color="#10B981", width=2.2))
     )
     apply_clean_layout(
         fig,
-        title_text=f"Past Out-of-Sample AI Forecasts vs Actual {coin_short(symbol)} Price (No Future Data Used)",
-        height=390,
+        title_text=f"AI Past Predictions vs Real {coin_short(symbol)} Price (2025–2026 Unseen Data)",
+        height=400,
     )
-    fig.update_yaxes(title_text="USDT")
+    fig.update_yaxes(title_text="Price ($)")
     return fig
 
 
@@ -86,14 +86,11 @@ def render_valuation_ai() -> None:
         label_visibility="collapsed",
         key="val_coin",
     )
-    st.caption(
-        "Historical statistical context (2017–2026) and unified Chronos-2 AI forecasts with lagged macro & FinBERT news — "
-        "informational only, not financial advice."
-    )
+    st.caption("All charts below are educational market history and AI probability ranges — never financial advice.")
 
     rows = list(db["market_regimes"].find({"symbol": symbol}, {"_id": 0}).sort("date", 1))
     if not rows:
-        st.info("Historical regime context is still processing. Check back shortly.")
+        st.info("Historical metrics are still processing. Check back shortly.")
         return
 
     df = pd.DataFrame(rows)
@@ -113,19 +110,23 @@ def render_valuation_ai() -> None:
         {"_id": 0},
     )
 
-    # ---- Section 1: Historical Price Context ----
-    st.subheader(f"Historical Price Context — {coin_name(symbol)}")
+    # ---- Section 1: Where Does Price Stand Today? ----
+    st.subheader(f"1. Where Does {coin_name(symbol)} Stand Historically?")
     k1, k2, k3, k4 = st.columns(4)
     k1.markdown(
-        kpi_card_html("1-Year Price Position", f"{latest['price_pct_365d']:.0f}% of 1y range", v_label, "#93C5FD"),
+        kpi_card_html("1-Year Price Position", f"{latest['price_pct_365d']:.0f}% up from 1y low", v_label, "#93C5FD"),
         unsafe_allow_html=True,
     )
+    if vs_200 is not None:
+        vs_txt = f"{abs(vs_200):.1f}% {'above' if vs_200 >= 0 else 'below'} avg"
+    else:
+        vs_txt = "n/a"
     k2.markdown(
-        kpi_card_html("Vs 200-Day Average", f"{vs_200:+.1f}%" if vs_200 is not None else "n/a", h_label, "#94A3B8"),
+        kpi_card_html("Vs 200-Day Average", vs_txt, f"Current mood: {h_label}", "#94A3B8"),
         unsafe_allow_html=True,
     )
     k3.markdown(
-        kpi_card_html("Below All-Time High", f"{dd:.1f}%" if pd.notna(dd) else "n/a", "Current distance from record high"),
+        kpi_card_html("Drop From All-Time High", f"{dd:.1f}%" if pd.notna(dd) else "n/a", "Distance below record peak"),
         unsafe_allow_html=True,
     )
     if odds:
@@ -134,15 +135,15 @@ def render_valuation_ai() -> None:
         win30 = int(round(odds["win_rate_30d"] * 100))
         k4.markdown(
             kpi_card_html(
-                "Historical 30d Up-Rate",
-                f"{win30}% ± {ci_pts}%",
-                f"{n_indep} independent 30d periods ({odds['n_days']} overlapping days)",
+                "1-Month Historical Odds",
+                f"{win30}% ended higher",
+                f"Across {n_indep} past months (±{ci_pts}% wide margin — not a guarantee)",
                 "#6EE7B7" if win30 >= 55 else "#CBD5E1",
             ),
             unsafe_allow_html=True,
         )
     else:
-        k4.markdown(kpi_card_html("Historical 30d Up-Rate", "Building data"), unsafe_allow_html=True)
+        k4.markdown(kpi_card_html("1-Month Historical Odds", "Building data"), unsafe_allow_html=True)
 
     fig_cycle = go.Figure()
     fig_cycle.add_trace(go.Scatter(x=df["date_dt"], y=df["close"], name="Price", line=dict(color="#3B82F6", width=2)))
@@ -150,15 +151,15 @@ def render_valuation_ai() -> None:
         fig_cycle.add_trace(go.Scatter(x=df["date_dt"], y=df["sma_200"], name="200-Day Average Trend", line=dict(color="#F59E0B", dash="dash")))
     apply_clean_layout(
         fig_cycle,
-        title_text=f"{coin_name(symbol)} Multi-Year Price vs 200-Day Trend",
+        title_text=f"{coin_name(symbol)} Full History (2017–Today) vs 200-Day Trend",
         height=400,
     )
-    fig_cycle.update_yaxes(type="log", title="Price (USDT, log scale)")
+    fig_cycle.update_yaxes(type="log", title="Price ($, log scale)")
     st.plotly_chart(fig_cycle, width="stretch")
 
     c_left, c_right = st.columns([1.2, 1.0], gap="large")
     with c_left:
-        st.markdown(f"**How {coin_short(symbol)} Moved After Similar Historical Zones (Informational Context)**")
+        st.markdown(f"**How {coin_short(symbol)} Behaved After Similar Price Zones (2017–2026)**")
         all_odds = list(db["valuation_odds"].find({"symbol": symbol}, {"_id": 0}))
         if all_odds:
             odf = pd.DataFrame(all_odds)
@@ -174,34 +175,33 @@ def render_valuation_ai() -> None:
             )
             show = pd.DataFrame(
                 {
-                    "Price Range": odf["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0]),
-                    "Market State": odf["market_health"].map(lambda k: HEALTH_UI.get(k, (k,))[0]),
-                    "Indep. Periods (Days)": n_indep_col.astype(str) + " (~" + odf["n_days"].astype(str) + "d)",
-                    "30d Up-Rate (±95%)": (odf["win_rate_30d"] * 100).round(0).astype(int).astype(str) + "% ± " + ci_col.astype(str) + "%",
-                    "Typical 30d": odf["median_ret_30d"].map(lambda x: f"{x * 100:+.1f}%"),
-                    "Typical 90d": odf["median_ret_90d"].map(lambda x: f"{x * 100:+.1f}%"),
+                    "Price Zone": odf["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0]),
+                    "Market Mood": odf["market_health"].map(lambda k: HEALTH_UI.get(k, (k,))[0]),
+                    "Past Months": n_indep_col,
+                    "Higher After 30d": (odf["win_rate_30d"] * 100).round(0).astype(int).astype(str) + "% ± " + ci_col.astype(str) + "%",
+                    "Typical 1m Move": odf["median_ret_30d"].map(lambda x: f"{x * 100:+.1f}%"),
+                    "Typical 3m Move": odf["median_ret_90d"].map(lambda x: f"{x * 100:+.1f}%"),
                 }
             )
             st.dataframe(show, hide_index=True, width="stretch")
-            st.caption("Overlapping daily windows share days across 30d horizons; confidence margins above reflect truly independent 30-day blocks.")
 
     with c_right:
         fwd_df = df.dropna(subset=["fwd_ret_30d"]).copy()
         if not fwd_df.empty:
-            fwd_df["Next 30d Change (%)"] = fwd_df["fwd_ret_30d"] * 100.0
-            fwd_df["Price Range"] = fwd_df["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0])
+            fwd_df["Next 30-Day Move (%)"] = fwd_df["fwd_ret_30d"] * 100.0
+            fwd_df["Price Zone"] = fwd_df["valuation_label"].map(lambda k: VALUATION_UI.get(k, (k,))[0])
             order = [VALUATION_UI[k][0] for k in ("Deep Discount", "Cheap", "Fair Value", "Extended", "Overheated")]
             fig_box = px.box(
                 fwd_df,
-                x="Price Range",
-                y="Next 30d Change (%)",
-                color="Price Range",
-                category_orders={"Price Range": order},
+                x="Price Zone",
+                y="Next 30-Day Move (%)",
+                color="Price Zone",
+                category_orders={"Price Zone": order},
             )
             fig_box.add_hline(y=0, line_dash="dot", line_color="#64748B")
             apply_clean_layout(
                 fig_box,
-                title_text="Spread of Past 30-Day Returns by Price Zone",
+                title_text="Range of Past 1-Month Gains & Losses by Price Zone",
                 height=380,
                 show_legend=False,
             )
@@ -209,113 +209,108 @@ def render_valuation_ai() -> None:
 
     st.divider()
 
-    # ---- Section 2: Unified Chronos-2 AI Forecast ----
-    st.subheader(f"Unified CryptoPulse AI Outlook — {coin_name(symbol)}")
+    # ---- Section 2: Unified AI Forecast ----
+    st.subheader(f"2. AI Forecast for {coin_name(symbol)}")
+    st.caption("One unified AI model combining price history, US economy data, and news headline sentiment.")
     c_14d = db["forecasts"].find_one({"symbol": symbol, "model": "chronos2", "horizon": "14d"}, {"_id": 0})
     c_24h = db["forecasts"].find_one({"symbol": symbol, "model": "chronos2", "horizon": "24h"}, {"_id": 0})
 
     if not c_14d:
-        st.info("Unified Chronos-2 LoRA forecasts will appear once the GPU forecast job finishes.")
+        st.info("AI forecasts will appear once the GPU forecast job finishes.")
         return
 
     a1, a2, a3, a4 = st.columns(4)
     if c_14d.get("forecast_points"):
         last_pt = c_14d["forecast_points"][-1]
         a1.markdown(
-            kpi_card_html("AI 14-Day Median Estimate", f"${last_pt['p50']:,.2f}", f"Latest close: ${c_14d['latest_close']:,.2f}"),
+            kpi_card_html("AI 14-Day Middle Target", f"${last_pt['p50']:,.2f}", f"Current price: ${c_14d['latest_close']:,.2f}"),
             unsafe_allow_html=True,
         )
         a2.markdown(
-            kpi_card_html("Expected 14-Day 80% Range", f"${last_pt['p10']:,.0f} – ${last_pt['p90']:,.0f}", "10th to 90th percentile corridor"),
+            kpi_card_html("Likely 14-Day Range", f"${last_pt['p10']:,.0f} – ${last_pt['p90']:,.0f}", "80% probability price stays inside this band"),
             unsafe_allow_html=True,
         )
     risk_lbl = str(c_14d.get("turbulence_risk", "Moderate"))
     up_prob = float(c_14d.get("up_prob_7d", 0.5)) * 100.0
     risk_clr = "#FCA5A5" if risk_lbl == "High" else ("#FDE68A" if risk_lbl == "Moderate" else "#6EE7B7")
     a3.markdown(
-        kpi_card_html("7-Day Volatility Risk", risk_lbl, "Predicted swing regime vs history", risk_clr),
+        kpi_card_html("Next-Week Turbulence Risk", risk_lbl, "Risk of unusually bumpy swings this week", risk_clr),
         unsafe_allow_html=True,
     )
     a4.markdown(
-        kpi_card_html("7-Day Upside Odds (AI Band)", f"{up_prob:.0f}%", "Directional coin-flip uncertainty applies", "#93C5FD"),
+        kpi_card_html("7-Day Upside Chance", f"{up_prob:.0f}%", "Note: short-term direction is hard to predict"),
         unsafe_allow_html=True,
     )
 
     fc1, fc2 = st.columns(2, gap="large")
     with fc1:
-        st.plotly_chart(_plot_fan(c_14d, "Expected +14 Day Price Range (Chronos-2 + Macro/News)", "USDT"), width="stretch")
+        st.plotly_chart(_plot_fan(c_14d, "Next 14 Days: Expected Price Band", "Price ($)"), width="stretch")
     with fc2:
         if c_24h:
-            st.plotly_chart(_plot_fan(c_24h, "Expected +24 Hour Price Range (Hourly Chronos-2)", "USDT"), width="stretch")
+            st.plotly_chart(_plot_fan(c_24h, "Next 24 Hours: Expected Price Band", "Price ($)"), width="stretch")
 
-    # ---- Section 3: Everyday-Investor AI Track Record (Replaces Confusion Matrix) ----
+    # ---- Section 3: AI Track Record ----
     st.divider()
-    st.subheader(f"AI Track Record — How Accurate Was It? ({coin_name(symbol)})")
+    st.subheader(f"3. How Honest & Accurate Was the AI? ({coin_name(symbol)})")
     tr = c_14d.get("track_record", {})
     n_win = int(tr.get("windows") or 0)
-    embargo = int(tr.get("embargo_days") or 14)
-    train_end = tr.get("train_end_date", "2024-12-18")
     split_date = tr.get("split_date", "2025-01-01")
     st.caption(
-        f"Tested across **{n_win} independent non-overlapping 14-day windows** ({tr.get('test_days_covered', n_win * 14)} unseen days "
-        f"since {split_date}), after a strict **{embargo}-day purge gap** after training ended ({train_end}) — always compared against a naive baseline."
+        f"Tested on **{n_win} separate two-week periods** ({tr.get('test_days_covered', n_win * 14)} unseen real days from {split_date}–today), "
+        f"with a strict 14-day gap before testing so the AI could not peek at future prices."
     )
 
     m1, m2, m3, m4 = st.columns(4)
-    # 1. Price Corridor Reliability
     cov = (tr.get("p10_p90_coverage") or 0.0) * 100.0
     m1.markdown(
         kpi_card_html(
-            "Price Corridor Reliability",
-            f"{cov:.0f}% inside 80% zone",
-            f"Target: 80% across {tr.get('test_days_covered', n_win * 14)} unseen days",
+            "1. Range Accuracy",
+            f"{cov:.0f}% inside AI zone",
+            "Goal: 80% of real unseen days stay inside the blue zone.",
             "#6EE7B7" if cov >= 72 else "#FDE68A",
         ),
         unsafe_allow_html=True,
     )
 
-    # 2. Average Dollar Error vs Naive Flat Guess
     mae_m = tr.get("mae_model")
     mae_n = tr.get("mae_naive")
     skill = float(tr.get("mae_skill_pct") or 0.0)
     m2.markdown(
         kpi_card_html(
-            "Price Error vs Simple Guess",
-            f"${mae_m:,.0f} avg error" if mae_m is not None else "n/a",
-            f"{skill:+.1f}% vs flat guess (${mae_n:,.0f})" if mae_n else "",
+            "2. Average Price Error",
+            f"${mae_m:,.0f} avg miss" if mae_m is not None else "n/a",
+            f"Guessing 'price stays flat' missed by ${mae_n:,.0f} ({skill:+.1f}%). Exact crypto prices are nearly random.",
             "#FDE68A" if skill < 0 else "#6EE7B7",
         ),
         unsafe_allow_html=True,
     )
 
-    # 3. Volatility / Turbulence Early Warning
     n_turb = int(tr.get("n_turbulent") or 0)
     n_caught = int(tr.get("n_caught") or 0)
     naive_caught = int(tr.get("naive_caught") or 0)
     m3.markdown(
         kpi_card_html(
-            "Turbulence Early Warning",
-            f"Caught {n_caught} / {n_turb} spikes",
-            f"Naive caught {naive_caught} / {n_turb} ({tr.get('n_false_alarms', 0)} AI false alarms over {n_win} checks)",
+            "3. Storm / Swing Warning",
+            f"Spotted {n_caught} of {n_turb}",
+            f"AI warned early on {n_caught}/{n_turb} stormy weeks (simple rule got {naive_caught}/{n_turb}), with {tr.get('n_false_alarms', 0)} false alarms.",
             "#6EE7B7" if n_caught > naive_caught else "#CBD5E1",
         ),
         unsafe_allow_html=True,
     )
 
-    # 4. Direction Accuracy + Honest Statistical Edge Disclosure
     dir_pct = (tr.get("dir_hit_rate") or 0.5) * 100.0
     ci_pct = (tr.get("dir_ci95") or 0.14) * 100.0
     naive_dir = (tr.get("naive_dir_rate") or 0.5) * 100.0
     has_edge = abs(dir_pct - 50.0) > ci_pct
     edge_note = (
-        f"vs {naive_dir:.0f}% naive guess (statistically clear edge)"
+        f"Beat simple rule ({naive_dir:.0f}%) cleanly."
         if has_edge
-        else f"vs {naive_dir:.0f}% naive guess (±{ci_pct:.0f}% coin-flip margin — no clear directional edge)"
+        else f"Close to a 50/50 coin flip (simple rule got {naive_dir:.0f}%). No clear edge on up vs down direction."
     )
     m4.markdown(
         kpi_card_html(
-            f"14d Direction Calls (N={n_win})",
-            f"{dir_pct:.0f}% accurate",
+            f"4. Up vs Down ({n_win} Tests)",
+            f"{dir_pct:.0f}% correct",
             edge_note,
             "#6EE7B7" if has_edge else "#94A3B8",
         ),
@@ -325,10 +320,10 @@ def render_valuation_ai() -> None:
     if c_24h and c_24h.get("track_record", {}).get("windows"):
         tr24 = c_24h["track_record"]
         st.caption(
-            f"**24-Hour Check ({tr24['windows']} non-overlapping days):** "
-            f"Median error **${tr24['mae_model']:,.1f}** vs naive **${tr24['mae_naive']:,.1f}** "
-            f"({tr24['mae_skill_pct']:+.1f}%), **{tr24['p10_p90_coverage'] * 100:.0f}%** inside 80% corridor, "
-            f"**{tr24['dir_hit_rate'] * 100:.0f}%** directional match."
+            f"**Next-Day Check ({tr24['windows']} separate days):** "
+            f"**{tr24['p10_p90_coverage'] * 100:.0f}%** of hours stayed inside AI range · "
+            f"Average error **${tr24['mae_model']:,.1f}** vs **${tr24['mae_naive']:,.1f}** simple guess · "
+            f"**{tr24['dir_hit_rate'] * 100:.0f}%** direction match."
         )
 
     v_left, v_right = st.columns([1.45, 1.0], gap="large")
@@ -348,13 +343,13 @@ def render_valuation_ai() -> None:
                 x="importance_pct",
                 y="Driver",
                 orientation="h",
-                labels={"importance_pct": "Chronos-2 Sensitivity Share (%)", "Driver": ""},
+                labels={"importance_pct": "Influence Share (%)", "Driver": ""},
             )
             apply_clean_layout(
                 fig_drv,
-                title_text="What Moves the AI Model Most?",
-                height=390,
+                title_text="What Influences the AI Most?",
+                height=400,
                 show_legend=False,
             )
-            fig_drv.update_layout(margin=dict(l=150, r=18, t=72, b=40))
+            fig_drv.update_layout(margin=dict(l=165, r=18, t=72, b=40))
             st.plotly_chart(fig_drv, width="stretch")

@@ -1,4 +1,4 @@
-"""Tab 3: Economy Releases, 1-Second & 1-Minute Cross-Coin Sync, and FinBERT News Explorer."""
+"""Tab 3: Simple Economy Impact, Coin Reaction Speed (BTC/ETH/SOL) & News Timing."""
 from __future__ import annotations
 
 import html
@@ -22,11 +22,11 @@ from src.dashboard.shared import (
 
 EVENT_NAMES = {
     "CPI": "Inflation (CPI)",
-    "PCE": "Core Spending Inflation (PCE)",
-    "PPI": "Producer Inflation (PPI)",
+    "PCE": "Spending Inflation (PCE)",
+    "PPI": "Producer Prices (PPI)",
     "NFP": "US Jobs Report (NFP)",
     "FOMC": "Fed Interest Rate Decision",
-    "CTRL": "Ordinary Non-Event Days",
+    "CTRL": "Regular Days (No News)",
 }
 
 
@@ -53,24 +53,25 @@ def render_macro_news_sync() -> None:
     )
 
     # ---- Section 1: US Economic Releases Impact ----
-    st.subheader("How US Economic Releases Move Crypto")
+    st.subheader("1. How US Economic Announcements Move Crypto")
+    st.caption("Compares trading volume and sudden price jumps on big US announcement days vs quiet normal days.")
     curves = list(db["event_studies"].find({"study_type": "q3_curve", "symbol": symbol, "regime": regime_opt}, {"_id": 0}))
     boxes = list(db["event_studies"].find({"study_type": "q3_box", "symbol": symbol}, {"_id": 0}))
 
     if curves and boxes:
         cdf = pd.DataFrame(curves).sort_values(["event_type", "rel_min"])
-        cdf["Release Type"] = cdf["event_type"].map(lambda k: EVENT_NAMES.get(k, k))
+        cdf["Announcement Type"] = cdf["event_type"].map(lambda k: EVENT_NAMES.get(k, k))
         bdf = pd.DataFrame(boxes)
         bdf_view = bdf if regime_opt == "ALL" else bdf[bdf["regime"] == regime_opt]
         bdf_view = bdf_view.copy()
-        bdf_view["Release Type"] = bdf_view["event_type"].map(lambda k: EVENT_NAMES.get(k, k))
+        bdf_view["Announcement Type"] = bdf_view["event_type"].map(lambda k: EVENT_NAMES.get(k, k))
 
         cpi_med = bdf_view[bdf_view["event_type"] == "CPI"]["peak_abn_volume"].median()
         ctrl_med = bdf_view[bdf_view["event_type"] == "CTRL"]["peak_abn_volume"].median()
         if pd.notna(cpi_med) and pd.notna(ctrl_med) and ctrl_med > 0:
             st.info(
-                f"Right around US macro releases, **{coin_short(symbol)}** median peak trading volume rises "
-                f"**{cpi_med:.1f}x** baseline on Inflation (CPI) days versus **{ctrl_med:.1f}x** on ordinary days."
+                f"When US Inflation (CPI) comes out, **{coin_short(symbol)}** trading volume typically jumps "
+                f"**{cpi_med:.1f}x higher than normal** right at release time (vs **{ctrl_med:.1f}x** on ordinary days)."
             )
 
         e1, e2 = st.columns(2, gap="large")
@@ -79,58 +80,63 @@ def render_macro_news_sync() -> None:
                 cdf,
                 x="rel_min",
                 y="med_abn_volume",
-                color="Release Type",
-                labels={"rel_min": "Minutes Before / After Release", "med_abn_volume": "Volume vs Baseline", "Release Type": ""},
+                color="Announcement Type",
+                labels={
+                    "rel_min": "Minutes Before / After Announcement (0 = Release)",
+                    "med_abn_volume": "Trading Volume (1 = normal)",
+                    "Announcement Type": "",
+                },
             )
-            fig_qv.add_vline(x=0, line_dash="dash", line_color="#EF4444", annotation_text="Release Time")
-            apply_clean_layout(fig_qv, title_text="Trading Volume Around US Release (x baseline)", height=420)
+            fig_qv.add_vline(x=0, line_dash="dash", line_color="#EF4444", annotation_text="Announcement")
+            apply_clean_layout(fig_qv, title_text="Trading Volume Before & After US Announcements", height=420)
             st.plotly_chart(fig_qv, width="stretch")
 
         with e2:
             shocks_only = bdf[bdf["event_type"] != "CTRL"].copy()
-            shocks_only["Release Type"] = shocks_only["event_type"].map(lambda k: EVENT_NAMES.get(k, k))
+            shocks_only["Announcement Type"] = shocks_only["event_type"].map(lambda k: EVENT_NAMES.get(k, k))
+            shocks_only["peak_jump_pct"] = shocks_only["peak_abs_ret_bps"] / 100.0
             fig_box = px.box(
                 shocks_only,
-                x="Release Type",
-                y="peak_abs_ret_bps",
+                x="Announcement Type",
+                y="peak_jump_pct",
                 color="regime",
-                labels={"peak_abs_ret_bps": "Peak 1-Min Move (bps)", "Release Type": "", "regime": ""},
+                labels={"peak_jump_pct": "Biggest 1-Minute Jump (%)", "Announcement Type": "", "regime": ""},
             )
-            apply_clean_layout(fig_box, title_text="Price Shock Magnitude: Bull vs Bear Markets (bps)", height=420)
+            apply_clean_layout(fig_box, title_text="Size of Instant Price Jump: Bull vs Bear Markets (%)", height=420)
             st.plotly_chart(fig_box, width="stretch")
 
-        with st.expander("Recent US Economic Releases & Crypto Moves"):
+        with st.expander("See Recent US Announcements & Price Reactions"):
             recent_ev = bdf[bdf["event_type"] != "CTRL"].sort_values("event_date", ascending=False).head(20)
             st.dataframe(
                 pd.DataFrame(
                     {
                         "Date": recent_ev["event_date"],
-                        "Report": recent_ev["event_type"].map(lambda k: EVENT_NAMES.get(k, k)),
+                        "US Report": recent_ev["event_type"].map(lambda k: EVENT_NAMES.get(k, k)),
                         "Market Cycle": recent_ev["regime"],
-                        "Outcome": recent_ev["direction"].str.capitalize(),
-                        "30m Coin Move (%)": recent_ev["ret_30m_pct"].round(2),
-                        "Volume Jump": recent_ev["peak_abn_volume"].round(1).astype(str) + "x",
+                        "Result": recent_ev["direction"].str.capitalize(),
+                        "30-Min Coin Move (%)": recent_ev["ret_30m_pct"].round(2),
+                        "Volume Spike": recent_ev["peak_abn_volume"].round(1).astype(str) + "x",
                     }
                 ),
                 hide_index=True,
                 width="stretch",
             )
     else:
-        st.info("Macro impact studies will populate once the analytics job completes.")
+        st.info("Announcement studies will populate once the analytics job completes.")
 
     st.divider()
 
-    # ---- Section 2: Who Moves First? 1-Second vs 1-Minute Co-Movement ----
-    st.subheader("Who Reacts First? Bitcoin, Ethereum & Solana Sync")
+    # ---- Section 2: Who Moves First? BTC vs ETH vs SOL ----
+    st.subheader("2. Which Coin Reacts First? (BTC vs ETH vs SOL)")
     res_mode = st.radio(
         "Resolution",
-        ["1-Second Precision (245 US Shocks)", "1-Minute Precision (Full 2017–2026 History)"],
+        ["Second-by-Second Zoom (245 US Reports)", "Minute-by-Minute History (2017–2026)"],
         horizontal=True,
         label_visibility="collapsed",
         key="mns_q1_res",
     )
 
-    if res_mode.startswith("1-Second"):
+    if res_mode.startswith("Second-by-Second"):
         lags_1s = list(db["event_studies_1s"].find({"study_type": "q1_1s_lag"}, {"_id": 0}))
         xcorrs_1s = list(db["event_studies_1s"].find({"study_type": "q1_1s_xcorr"}, {"_id": 0}))
         if lags_1s and xcorrs_1s:
@@ -144,25 +150,25 @@ def render_macro_news_sync() -> None:
                         events=("event_key", "count"),
                         med_jump=("t_first_jump_sec", "median"),
                         med_qv=("t_first_qv_sec", "median"),
-                        med_max_bps=("max_1s_bps_15s", "median"),
+                        med_max_pct=("max_1s_bps_15s", lambda s: s.median() / 100.0),
                     )
                 )
                 st.dataframe(
                     pd.DataFrame(
                         {
                             "Coin": summary["symbol"].map(coin_short),
-                            "Releases Tested": summary["events"],
-                            "Median Price Jump": summary["med_jump"].fillna(0).astype(int).astype(str) + "s",
-                            "Median Volume Burst": summary["med_qv"].fillna(0).astype(int).astype(str) + "s",
-                            "Peak 1s Move": summary["med_max_bps"].round(1).astype(str) + " bps",
+                            "Reports Studied": summary["events"],
+                            "First Price Jump": summary["med_jump"].fillna(0).astype(int).astype(str) + " sec",
+                            "Volume Burst": summary["med_qv"].fillna(0).astype(int).astype(str) + " sec",
+                            "Typical 1s Jump": summary["med_max_pct"].round(2).astype(str) + "%",
                         }
                     ),
                     hide_index=True,
                     width="stretch",
                 )
                 st.caption(
-                    "Measured on 1-second Binance candles (`2022–2026`): cross-asset correlation peaks sharply at "
-                    "**lag = 0s**, showing arbitrage desks reprice BTC, ETH, and SOL simultaneously within < 1 second."
+                    "**Takeaway:** Automated trading hits Bitcoin, Ethereum, and Solana **at the exact same second (0–1s)**. "
+                    "None waits for the others."
                 )
             with c2:
                 xdf1["Pair"] = xdf1["follower"].map(lambda f: f"BTC & {coin_short(f)}")
@@ -172,13 +178,17 @@ def render_macro_news_sync() -> None:
                     y="ret_corr",
                     color="Pair",
                     markers=True,
-                    labels={"lag_sec": "Second Offset (0 = Same Second)", "ret_corr": "1s Return Correlation", "Pair": ""},
+                    labels={
+                        "lag_sec": "Seconds Apart (Peak at 0 = Exact Same Second)",
+                        "ret_corr": "How Closely They Move Together",
+                        "Pair": "",
+                    },
                 )
                 fig_xc1.add_vline(x=0, line_dash="dash", line_color="#EF4444")
-                apply_clean_layout(fig_xc1, title_text="Second-by-Second Return Alignment Around US Shocks", height=370)
+                apply_clean_layout(fig_xc1, title_text="Do ETH & SOL Follow Bitcoin, Or Move Together at Second 0?", height=370)
                 st.plotly_chart(fig_xc1, width="stretch")
         else:
-            st.info("1-second resolution data will appear once q1_subsecond_job finishes.")
+            st.info("Second-by-second data will appear once the sub-second study completes.")
     else:
         lags = list(db["event_studies"].find({"study_type": "q1_lag_box"}, {"_id": 0}))
         xcorrs = list(db["event_studies"].find({"study_type": "q1_xcorr"}, {"_id": 0}))
@@ -199,15 +209,15 @@ def render_macro_news_sync() -> None:
                     pd.DataFrame(
                         {
                             "Coin": summary["symbol"].map(coin_short),
-                            "Announcements Studied": summary["events"],
-                            "Median First Jump": summary["med_min"].fillna(0).astype(int).astype(str) + " min",
-                            "Avg 5-Min Swing": summary["avg_5m"].round(2).astype(str) + "%",
+                            "Reports Studied": summary["events"],
+                            "First Reaction": summary["med_min"].fillna(0).astype(int).astype(str) + " min",
+                            "Avg 5-Min Move": summary["avg_5m"].round(2).astype(str) + "%",
                         }
                     ),
                     hide_index=True,
                     width="stretch",
                 )
-                st.caption("1-minute buckets pool sub-second reactions into minute 0; use 1-Second Precision above to inspect exact reaction speed.")
+                st.caption("Switch to Second-by-Second Zoom above to see sub-minute reaction timing down to 1 second.")
             with c2:
                 xdf_view = xdf.copy()
                 xdf_view["Pair"] = xdf_view["follower"].map(lambda f: f"BTC & {coin_short(f)}")
@@ -217,21 +227,25 @@ def render_macro_news_sync() -> None:
                     y="ret_corr",
                     color="Pair",
                     markers=True,
-                    labels={"lag_min": "Minute Offset (0 = Same Minute)", "ret_corr": "Move Alignment (Correlation)", "Pair": ""},
+                    labels={
+                        "lag_min": "Minutes Apart (0 = Same Minute)",
+                        "ret_corr": "How Closely They Move Together",
+                        "Pair": "",
+                    },
                 )
                 fig_xc.add_vline(x=0, line_dash="dash", line_color="#EF4444")
-                apply_clean_layout(fig_xc, title_text="Minute-by-Minute Return Alignment With Bitcoin", height=370)
+                apply_clean_layout(fig_xc, title_text="Minute-by-Minute Alignment With Bitcoin", height=370)
                 st.plotly_chart(fig_xc, width="stretch")
 
     st.divider()
 
     # ---- Section 3: News Timing vs Volatility + Searchable Headlines ----
-    st.subheader("Press Coverage Timing & Price Swings")
+    st.subheader("3. Do News Articles Come Before or After Price Moves?")
     qgroup = st.radio(
         "News Topic",
         ["crypto_reaction", "macro_anticipation"],
         horizontal=True,
-        format_func=lambda g: "Crypto Press" if g == "crypto_reaction" else "Economy & Fed Press",
+        format_func=lambda g: "Crypto News" if g == "crypto_reaction" else "Economy & Fed News",
         label_visibility="collapsed",
         key="mns_qg",
     )
@@ -256,26 +270,26 @@ def render_macro_news_sync() -> None:
             secondary_y=False,
         )
         fig_n.add_trace(
-            go.Scatter(x=q2df["rel_15m"], y=q2df["mean_news_ratio"], name="Article Volume", line=dict(color="#3B82F6", width=2.2)),
+            go.Scatter(x=q2df["rel_15m"], y=q2df["mean_news_ratio"], name="News Volume", line=dict(color="#3B82F6", width=2.2)),
             secondary_y=True,
         )
         fig_n.add_vline(x=0, line_dash="dash", line_color="#94A3B8")
         apply_clean_layout(
             fig_n,
-            title_text="Do Headlines Come Before Or After Price Swings? (15-Minute Buckets)",
+            title_text="Price Swings (Red) vs News Article Spikes (Blue) Around Releases",
             height=400,
         )
-        fig_n.update_xaxes(title_text="Minutes Relative to Release")
-        fig_n.update_yaxes(title_text="Price Swing Multiplier", secondary_y=False)
-        fig_n.update_yaxes(title_text="Article Count Multiplier", secondary_y=True)
+        fig_n.update_xaxes(title_text="Minutes From Announcement (0 = Release)")
+        fig_n.update_yaxes(title_text="Price Swing vs Normal", secondary_y=False)
+        fig_n.update_yaxes(title_text="News Count vs Normal", secondary_y=True)
         st.plotly_chart(fig_n, width="stretch")
         st.caption(
-            "Methodological note: GDELT GKG timestamps reflect 15-minute processing batches (~15 min ingestion lag). "
-            "Measured news peaks (+45m to +60m) include both journalistic reaction time and this batch processing delay."
+            "**Takeaway:** Prices jump right at `0`, while news articles peak **~45–60 minutes later** "
+            "(reflecting both journalists writing after moves happen and GDELT's ~15-minute feed processing delay)."
         )
 
     search_q = st.text_input(
-        "Search recent crypto & economy headlines",
+        "Search recent headlines",
         placeholder="Type bitcoin, inflation, fed, solana...",
     )
     arts = load_recent_articles(coin_filter="ALL", search_text=search_q, limit=15)

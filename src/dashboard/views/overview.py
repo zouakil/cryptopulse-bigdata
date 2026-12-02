@@ -1,4 +1,4 @@
-"""Tab 1: Everyday Market Overview — Coin Health Cards, US Economy Snapshot, Live Chart & FinBERT News."""
+"""Tab 1: Market Today — Simple Coin Health Cards, US Economy Snapshot, Live Chart & News."""
 from __future__ import annotations
 
 import html
@@ -129,7 +129,7 @@ def render_overview() -> None:
 
     # ---- 1. Coin Health Cards ----
     st.subheader("Market Health Today")
-    st.caption("Informational historical context only — past performance varies widely across cycles and is not investment advice.")
+    st.caption("Plain-English summary of today's price trend, 1-year price zone, and live trading activity (informational only).")
     cols = st.columns(len(symbols))
     for col, sym in zip(cols, symbols):
         live = live_map.get(sym, {})
@@ -146,32 +146,38 @@ def render_overview() -> None:
         val_key = str(reg.get("valuation_label", "Fair Value"))
         v_label, v_bg, v_fg = VALUATION_UI.get(val_key, (val_key, "#1E293B", "#CBD5E1"))
         act_key = str(live.get("level", "normal"))
-        a_label, a_bg, a_fg = ACTIVITY_UI.get(act_key, ("Calm Activity", "#064E3B", "#6EE7B7"))
+        a_label, a_bg, a_fg = ACTIVITY_UI.get(act_key, ("Calm Trading", "#064E3B", "#6EE7B7"))
 
         odds = odds_map.get((sym, health_key, val_key))
         mayer = reg.get("mayer_multiple")
-        vs_200d = f"{(mayer - 1.0) * 100:+.0f}% vs 200d avg" if pd.notna(mayer) else ""
+        if pd.notna(mayer):
+            diff_200 = (mayer - 1.0) * 100.0
+            dir_word = "above" if diff_200 >= 0 else "below"
+            vs_200d = f"{abs(diff_200):.0f}% {dir_word} its 200-day average"
+        else:
+            vs_200d = ""
+
         if odds:
             n_indep = int(odds.get("n_indep_30d") or max(1, round(odds["n_days"] / 30)))
             ci_pts = int(round((odds.get("ci95_30d") or 0.0) * 100))
             win_pct = int(round(odds["win_rate_30d"] * 100))
-            ci_txt = f" ± {ci_pts}%" if ci_pts > 0 else ""
+            med_pct = odds["median_ret_30d"] * 100
             odds_line = (
-                f"Historical 30d rate in similar backdrops: <b>{win_pct}%{ci_txt}</b> higher after 30d "
-                f"({n_indep} independent 30d windows / {odds['n_days']} overlapping days; median {odds['median_ret_30d'] * 100:+.1f}%)."
+                f"In <b>{n_indep}</b> past periods like today, price ended higher <b>{win_pct}%</b> "
+                f"of the time after 1 month (typical move: {med_pct:+.1f}%, ±{ci_pts}% uncertainty)."
             )
         else:
-            odds_line = h_desc
+            odds_line = ""
 
         perf_parts = []
         if ret24 is not None:
             c24 = "#4ADE80" if ret24 >= 0 else "#F87171"
-            perf_parts.append(f'<span style="color:{c24};">{ret24 * 100:+.1f}% 24h</span>')
+            perf_parts.append(f'<span style="color:{c24};">{ret24 * 100:+.1f}% today</span>')
         if ret7 is not None:
             c7 = "#4ADE80" if ret7 >= 0 else "#F87171"
-            perf_parts.append(f'<span style="color:{c7};">{ret7 * 100:+.1f}% 7d</span>')
+            perf_parts.append(f'<span style="color:{c7};">{ret7 * 100:+.1f}% this week</span>')
         ret_txt = (
-            f'<span style="font-size:0.86rem;font-weight:600;margin-left:8px;">{" · ".join(perf_parts)}</span>'
+            f'<div style="font-size:0.86rem;font-weight:600;margin-top:4px;">{" · ".join(perf_parts)}</div>'
             if perf_parts
             else ""
         )
@@ -182,13 +188,14 @@ def render_overview() -> None:
                 f"""
                 <div class="cp-card">
                   <div class="cp-title">{coin_name(sym)}</div>
-                  <div class="cp-price">{price_txt}{ret_txt}</div>
+                  <div class="cp-price">{price_txt}</div>
+                  {ret_txt}
                   <div style="margin-top:10px;">
                     {pill_html(h_label, h_bg, h_fg)}
                     {pill_html(v_label, v_bg, v_fg)}
                     {pill_html(a_label, a_bg, a_fg)}
                   </div>
-                  <div class="cp-sub">{vs_200d}{" · " if vs_200d else ""}{h_desc}<br/>{odds_line}</div>
+                  <div class="cp-sub">{vs_200d}{" · " if vs_200d else ""}{h_desc}{"<br/>" + odds_line if odds_line else ""}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -198,17 +205,17 @@ def render_overview() -> None:
     macro = load_macro_snapshot()
     last_ev = macro.get("last_event")
     vix = macro.get("vix")
-    vix_hint = "Calm" if (vix is not None and vix < 18) else ("Elevated fear" if (vix is not None and vix >= 22) else "Moderate")
+    vix_hint = "Calm market" if (vix is not None and vix < 18) else ("High fear" if (vix is not None and vix >= 22) else "Moderate mood")
     ev_str = f"{last_ev['event_type']} ({last_ev['event_date']})" if last_ev else "n/a"
     ev_dir = str(last_ev.get("direction", "")).capitalize() if last_ev else ""
 
     mcols = st.columns(5)
     cards = [
-        ("US Interest Rate", f"{macro['fed_rate']:.2f}%" if macro.get("fed_rate") is not None else "n/a", "Fed target upper bound"),
-        ("US Inflation (CPI YoY)", f"{macro['cpi_yoy']:.2f}%" if macro.get("cpi_yoy") is not None else "n/a", "Latest released annual CPI"),
-        ("Market Fear (VIX)", f"{vix:.1f}" if vix is not None else "n/a", vix_hint),
-        ("US Dollar Index", f"{macro['dxy']:.1f}" if macro.get("dxy") is not None else "n/a", "Strong dollar often weighs on crypto"),
-        ("Latest US Release", ev_str, f"Outcome: {ev_dir}" if ev_dir else "Economic calendar"),
+        ("US Interest Rate", f"{macro['fed_rate']:.2f}%" if macro.get("fed_rate") is not None else "n/a", "Federal Reserve rate"),
+        ("US Inflation (Yearly)", f"{macro['cpi_yoy']:.2f}%" if macro.get("cpi_yoy") is not None else "n/a", "Latest yearly consumer prices"),
+        ("Market Fear Index (VIX)", f"{vix:.1f}" if vix is not None else "n/a", vix_hint),
+        ("US Dollar Strength", f"{macro['dxy']:.1f}" if macro.get("dxy") is not None else "n/a", "Strong dollar often cools crypto"),
+        ("Latest US Report", ev_str, f"Outcome: {ev_dir}" if ev_dir else "Economic calendar"),
     ]
     for mc, (title, val, sub) in zip(mcols, cards):
         mc.markdown(
@@ -255,10 +262,13 @@ def render_overview() -> None:
                     shared_xaxes=True,
                     row_heights=[0.60, 0.40],
                     vertical_spacing=0.16,
-                    subplot_titles=(f"{coin_name(selected)} Price (USDT)", "Trading Activity vs Normal Baseline (z-score)"),
+                    subplot_titles=(
+                        f"{coin_name(selected)} Live Price",
+                        "How Busy Is Trading Right Now? (0 = normal, 2+ = unusual)",
+                    ),
                 )
                 fig.add_trace(
-                    go.Scatter(x=hist["window_end"], y=hist["close"], name="Price", mode="lines", line=dict(color="#3B82F6", width=2.2)),
+                    go.Scatter(x=hist["window_end"], y=hist["close"], name="Price (USD)", mode="lines", line=dict(color="#3B82F6", width=2.2)),
                     row=1, col=1,
                 )
                 fig.add_trace(
@@ -266,15 +276,15 @@ def render_overview() -> None:
                     row=2, col=1,
                 )
                 fig.add_trace(
-                    go.Scatter(x=hist["window_end"], y=hist["z_volume"], name="Volume Surge", mode="lines", line=dict(color="#10B981", width=1.6)),
+                    go.Scatter(x=hist["window_end"], y=hist["z_volume"], name="Trading Volume", mode="lines", line=dict(color="#10B981", width=1.6)),
                     row=2, col=1,
                 )
                 fig.add_hline(y=2, line_dash="dash", line_color="#EF4444", row=2, col=1, annotation_text="Unusual Spike")
                 apply_clean_layout(fig, height=470, show_legend=True, bottom_legend=True)
                 fig.update_layout(margin=dict(l=14, r=14, t=48, b=72))
                 fig.update_annotations(yshift=6)
-                fig.update_yaxes(title_text="USDT", row=1, col=1)
-                fig.update_yaxes(title_text="Z-score", row=2, col=1)
+                fig.update_yaxes(title_text="Price ($)", row=1, col=1)
+                fig.update_yaxes(title_text="vs Normal", row=2, col=1)
                 st.plotly_chart(fig, width="stretch")
 
             all_hist = _load_history(anchor, 24)
@@ -284,21 +294,21 @@ def render_overview() -> None:
                 all_hist["prev_alert"] = all_hist.groupby("symbol")["is_alert"].shift(fill_value=False)
                 spikes = all_hist[all_hist["is_alert"] & ~all_hist["prev_alert"]].sort_values("window_end", ascending=False)
                 if spikes.empty:
-                    st.caption("No unusual volatility spikes detected across BTC, ETH, or SOL in the last 24 hours.")
+                    st.caption("Trading has been calm across BTC, ETH, and SOL over the last 24 hours — no unusual spikes detected.")
                 else:
-                    st.markdown("**Recent Unusual Market Spikes (Last 24h)**")
+                    st.markdown("**Recent Sudden Activity Spikes (Last 24h)**")
                     show_sp = pd.DataFrame(
                         {
                             "Time (UTC)": spikes["window_end"].dt.strftime("%Y-%m-%d %H:%M"),
                             "Coin": spikes["symbol"].map(coin_short),
-                            "Intensity": spikes["level"].map(lambda x: "Major Spike" if x == "extreme" else "Elevated"),
-                            "Price": spikes["close"].round(2),
+                            "Spike Level": spikes["level"].map(lambda x: "Major Spike" if x == "extreme" else "Busy"),
+                            "Price ($)": spikes["close"].round(2),
                         }
                     ).head(8)
                     st.dataframe(show_sp, hide_index=True, width="stretch")
 
     with right:
-        st.markdown("**Latest Market News & FinBERT Sentiment**")
+        st.markdown("**Latest News & AI Headline Mood**")
         news_filter_label = st.radio(
             "Filter News",
             ["All", "BTC", "ETH", "SOL", "Economy"],

@@ -24,68 +24,68 @@ COIN_META: dict[str, tuple[str, str]] = {
     "SOLUSDT": ("Solana", "SOL"),
 }
 
-# Internal key -> (Neutral plain-English label, short explanation, badge bg, badge fg)
+# Internal key -> (Simple English label, short explanation, badge bg, badge fg)
 HEALTH_UI: dict[str, tuple[str, str, str, str]] = {
     "Calm / Bull": (
-        "Steady Uptrend",
-        "Trading above its 200-day average in relatively calm conditions.",
+        "Healthy Uptrend",
+        "Price is above its 200-day average in a calm market.",
         "#064E3B",
         "#6EE7B7",
     ),
     "Euphoria / Overheated": (
-        "Extended Rally",
-        "Far above its 200-day trend — historically prone to sharper pullbacks.",
+        "Fast Rally",
+        "Price jumped far above average — pullbacks happen faster here.",
         "#78350F",
         "#FDE68A",
     ),
     "Neutral / Sideways": (
-        "Calm / Range-Bound",
-        "Moving sideways without a strong directional trend.",
+        "Calm / Sideways",
+        "Moving up and down in a flat range with no clear trend.",
         "#1E293B",
         "#CBD5E1",
     ),
     "Bear / Downtrend": (
         "Downtrend",
-        "Trading below its 200-day average — cautious market backdrop.",
+        "Price is below its 200-day average — market mood is cautious.",
         "#451A1A",
         "#FCA5A5",
     ),
     "High Stress": (
-        "Elevated Turbulence",
-        "Larger price swings and heavier volume than usual — caution advised.",
+        "Bumpy Market",
+        "Bigger price swings and heavier trading than usual.",
         "#713F12",
         "#FDE047",
     ),
     "Panic / Capitulation": (
-        "Extreme Stress",
-        "Severe volatility spike and rapid downside pressure.",
+        "Heavy Stress",
+        "Sharp drop with intense volatility across the market.",
         "#7F1D1D",
         "#FECACA",
     ),
 }
 
-# Purely historical relative-position labels (informational only, not buy/sell advice)
+# Descriptive 1-year price position (informational only, never financial advice)
 VALUATION_UI: dict[str, tuple[str, str, str]] = {
-    "Deep Discount": ("Lower Historical Range", "#064E3B", "#6EE7B7"),
-    "Cheap": ("Below 1-Year Median", "#14532D", "#86EFAC"),
-    "Fair Value": ("Mid Historical Range", "#1E3A8A", "#93C5FD"),
-    "Extended": ("Above 1-Year Median", "#78350F", "#FCD34D"),
-    "Overheated": ("Upper Historical Range", "#7F1D1D", "#FCA5A5"),
+    "Deep Discount": ("Near 1-Year Lows", "#064E3B", "#6EE7B7"),
+    "Cheap": ("Lower Half of Year", "#14532D", "#86EFAC"),
+    "Fair Value": ("Middle of 1-Year Range", "#1E3A8A", "#93C5FD"),
+    "Extended": ("Upper Half of Year", "#78350F", "#FCD34D"),
+    "Overheated": ("Near 1-Year Highs", "#7F1D1D", "#FCA5A5"),
 }
 
 ACTIVITY_UI: dict[str, tuple[str, str, str]] = {
-    "normal": ("Calm Activity", "#064E3B", "#6EE7B7"),
-    "high": ("Elevated Activity", "#78350F", "#FCD34D"),
-    "extreme": ("Unusual Spike", "#7F1D1D", "#FCA5A5"),
+    "normal": ("Calm Trading", "#064E3B", "#6EE7B7"),
+    "high": ("Busy Trading", "#78350F", "#FCD34D"),
+    "extreme": ("Unusual Volume Spike", "#7F1D1D", "#FCA5A5"),
 }
 
 DRIVER_GROUP_LABELS: dict[str, str] = {
-    "price_technicals": "Price Trend & Volatility",
-    "market_regime": "Market Cycle & Range",
-    "macro_fred_lagged": "US Macro & Liquidity (FRED)",
-    "finbert_news": "FinBERT & GDELT News",
-    "btc_cross_asset": "Bitcoin Co-Movement",
-    "macro_calendar": "US Economic Calendar",
+    "price_technicals": "Recent Price Trend & Swings",
+    "market_regime": "Overall Market Cycle",
+    "macro_fred_lagged": "US Economy & Interest Rates",
+    "finbert_news": "News Headlines Mood",
+    "btc_cross_asset": "Following Bitcoin",
+    "macro_calendar": "Upcoming US Reports",
 }
 
 TITLE_FILTER_REGEX: dict[str, str] = {
@@ -144,14 +144,14 @@ def kpi_card_html(title: str, value: str, note: str = "", accent: str = "#94A3B8
 
 
 def tone_pill(tone: float | None, finbert_label: str | None = None, finbert_score: float | None = None) -> str:
-    """Display FinBERT ML sentiment when available, otherwise fall back cleanly to GDELT tone."""
+    """Display plain-English sentiment badge powered by FinBERT AI (with GDELT tone fallback)."""
     if finbert_score is not None:
         lbl = (finbert_label or "neutral").lower()
         if lbl == "positive" or finbert_score >= 0.25:
-            return pill_html(f"FinBERT: Positive ({finbert_score:+.2f})", "#064E3B", "#6EE7B7")
+            return pill_html("Positive News", "#064E3B", "#6EE7B7")
         if lbl == "negative" or finbert_score <= -0.25:
-            return pill_html(f"FinBERT: Negative ({finbert_score:+.2f})", "#7F1D1D", "#FCA5A5")
-        return pill_html("FinBERT: Neutral", "#1E293B", "#CBD5E1")
+            return pill_html("Negative News", "#7F1D1D", "#FCA5A5")
+        return pill_html("Neutral News", "#1E293B", "#CBD5E1")
 
     if tone is None:
         return pill_html("Neutral", "#1E293B", "#CBD5E1")
@@ -159,7 +159,7 @@ def tone_pill(tone: float | None, finbert_label: str | None = None, finbert_scor
         return pill_html("Positive Tone", "#064E3B", "#6EE7B7")
     if tone <= -1.2:
         return pill_html("Negative Tone", "#7F1D1D", "#FCA5A5")
-    return pill_html("Mixed / Neutral", "#1E293B", "#CBD5E1")
+    return pill_html("Neutral", "#1E293B", "#CBD5E1")
 
 
 def format_age(dt: datetime | None) -> str:

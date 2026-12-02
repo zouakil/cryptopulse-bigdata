@@ -1,4 +1,4 @@
-"""CryptoPulse — Everyday-investor English Market Intelligence dashboard."""
+"""CryptoPulse — Simple, everyday-investor crypto market & AI dashboard."""
 from __future__ import annotations
 
 import sys
@@ -26,8 +26,8 @@ h_left, h_right = st.columns([3, 1])
 with h_left:
     st.markdown("## CryptoPulse")
     st.caption(
-        "Live market health, FinBERT news sentiment, historical price context, and Chronos-2 AI forecasts "
-        "for Bitcoin, Ethereum & Solana — informational only, not financial advice."
+        "Live prices, market mood, news sentiment, and AI forecasts for Bitcoin, Ethereum & Solana "
+        "(informational only — not financial advice)."
     )
 with h_right:
     st.markdown(
@@ -36,7 +36,7 @@ with h_right:
     )
 
 tab_overview, tab_value, tab_macro = st.tabs(
-    ["Market Overview", "Historical Context & AI Outlook", "Economy, News & Sync"]
+    ["Market Today", "History & AI Forecast", "Economy & News Impact"]
 )
 
 
