@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#0B1120"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="4" fill="#38BDF8"/>
+    <text x="50" y="34" font-size="12" font-weight="bold" fill="#38BDF8">1. CONTEXTE GÉNÉRAL DU PROJET</text>
+    <text x="50" y="68" font-size="28" font-weight="bold" fill="#F8FAFC">1.2 Solution Proposée : Plateforme Médaillon CryptoPulse</text>
+    <text x="50" y="92" font-size="14" fill="#94A3B8">Une architecture Lambda Bronze → Silver → Gold couplée à FinBERT GPU et un modèle prédictif unique Chronos-2.</text>
+    <line x1="50" y1="106" x2="1230" y2="106" stroke="#24324A"/>
+  </g>
+
+  <g id="sol-left-response" data-pptx-bounds="50 126 575 246">
+    <rect x="50" y="126" width="575" height="246" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="74" y="160" font-size="18" font-weight="bold" fill="#38BDF8">Réponse à la Problématique</text>
+    <text x="74" y="192" font-size="14" fill="#CBD5E1">• <tspan font-weight="bold" fill="#F8FAFC">Rattrapage sans perte :</tspan> démarrage 1-clic (start.ps1 + smart_sync.py)<tspan x="74" dy="20">  comblant automatiquement toute période d'arrêt machine.</tspan></text>
+    <text x="74" y="242" font-size="14" fill="#CBD5E1">• <tspan font-weight="bold" fill="#F8FAFC">Zéro fuite temporelle :</tspan> décalage strict des séries FRED (+1 j à +60 j)<tspan x="74" dy="20">  et embargo strict de 14 jours avant la fenêtre d'évaluation.</tspan></text>
+    <text x="74" y="292" font-size="14" fill="#CBD5E1">• <tspan font-weight="bold" fill="#F8FAFC">Modèle unifié + NLP local :</tspan> FinBERT GPU + Chronos-2 LoRA<tspan x="74" dy="20">  comparé en permanence à une référence naïve simple.</tspan></text>
+  </g>
+
+  <g id="sol-left-objectives" data-pptx-bounds="50 392 575 264">
+    <rect x="50" y="392" width="575" height="264" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="74" y="426" font-size="18" font-weight="bold" fill="#10B981">Objectifs Opérationnels &amp; Scientifiques</text>
+    <rect x="74" y="446" width="527" height="58" rx="8" fill="#1E293B"/>
+    <text x="90" y="470" font-size="14" font-weight="bold" fill="#F8FAFC">1. Suivre en temps réel la santé du marché</text>
+    <text x="90" y="490" font-size="13" fill="#94A3B8">Tendance 200 j, position historique et alertes d'activité (contexte non financier).</text>
+
+    <rect x="74" y="514" width="527" height="58" rx="8" fill="#1E293B"/>
+    <text x="90" y="538" font-size="14" font-weight="bold" fill="#F8FAFC">2. Quantifier les 3 questions de recherche (Q1 / Q2 / Q3)</text>
+    <text x="90" y="558" font-size="13" fill="#94A3B8">Ordre BTC/ETH/SOL à 1s, retard presse à 15m et chocs de volume CPI/FOMC/NFP.</text>
+
+    <rect x="74" y="582" width="527" height="58" rx="8" fill="#1E293B"/>
+    <text x="90" y="606" font-size="14" font-weight="bold" fill="#F8FAFC">3. Anticiper les couloirs de prix &amp; turbulences</text>
+    <text x="90" y="626" font-size="13" fill="#94A3B8">Fourchette P10–P90 à 80 % et détection précoce des semaines agitées (24h / 14j).</text>
+  </g>
+
+  <g id="sol-right-sources" data-pptx-bounds="650 126 580 530">
+    <rect x="650" y="126" width="580" height="530" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="676" y="160" font-size="18" font-weight="bold" fill="#818CF8">Données Collectées &amp; Provenance Vérifiée</text>
+
+    <rect x="676" y="182" width="528" height="106" rx="10" fill="#1E293B" stroke="#38BDF8"/>
+    <text x="696" y="210" font-size="15" font-weight="bold" fill="#38BDF8">Cours &amp; Volumes Spot — Binance (2017-08 → 2026-12)</text>
+    <text x="696" y="236" font-size="13" fill="#CBD5E1">Actifs suivis : BTCUSDT, ETHUSDT, SOLUSDT.</text>
+    <text x="696" y="256" font-size="13" fill="#94A3B8">WebSocket 1m temps réel + API REST 1s (Q1) + archives CSV data.binance.vision.</text>
+    <text x="696" y="274" font-size="12" font-weight="bold" fill="#10B981">Volume stocké : 13 077 091 bougies 1m nettoyées</text>
+
+    <rect x="676" y="304" width="528" height="106" rx="10" fill="#1E293B" stroke="#F59E0B"/>
+    <text x="696" y="332" font-size="15" font-weight="bold" fill="#F59E0B">Indicateurs &amp; Calendrier Macro US — FRED &amp; Fed</text>
+    <text x="696" y="358" font-size="13" fill="#CBD5E1">18 séries FRED (CPI, PCE, PPI, NFP, Fed Funds, Taux 10Y/2Y, VIX, M2, WALCL).</text>
+    <text x="696" y="378" font-size="13" fill="#94A3B8">Dates exactes de décision FOMC extraites depuis federalreserve.gov.</text>
+    <text x="696" y="396" font-size="12" font-weight="bold" fill="#F59E0B">Volume stocké : 533 événements US &amp; 3 989 jours macro causaux</text>
+
+    <rect x="676" y="426" width="528" height="106" rx="10" fill="#1E293B" stroke="#818CF8"/>
+    <text x="696" y="454" font-size="15" font-weight="bold" fill="#818CF8">Actualités Mondiales — GDELT 2.0 GKG + FinBERT GPU</text>
+    <text x="696" y="480" font-size="13" fill="#CBD5E1">Lots ZIP mis à jour toutes les 15 min (filtres crypto &amp; macroéconomie).</text>
+    <text x="696" y="500" font-size="13" fill="#94A3B8">Extraction de titres &amp; score NLP local ProsusAI/finbert sur GPU RTX 3070.</text>
+    <text x="696" y="518" font-size="12" font-weight="bold" fill="#818CF8">Volume stocké : 157 416 articles notés (100 % couverts)</text>
+
+    <rect x="676" y="548" width="528" height="86" rx="10" fill="#1E293B" stroke="#24324A"/>
+    <text x="696" y="576" font-size="14" font-weight="bold" fill="#F8FAFC">Principe Médaillon : Bronze → Silver → Gold</text>
+    <text x="696" y="600" font-size="13" fill="#CBD5E1">Brut conservé (Kafka/Bronze) → Unifié &amp; décalé (HDFS Parquet Silver)<tspan x="696" dy="19">→ Agrégats décisionnels indexés (MongoDB Gold) pour l'interface UI.</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="50 676 1180 34">
+    <line x1="50" y1="678" x2="1230" y2="678" stroke="#24324A"/>
+    <text x="50" y="700" font-size="12" fill="#94A3B8">CryptoPulse · 1.2 Solution proposée</text>
+    <text x="1230" y="700" text-anchor="end" font-size="12" fill="#94A3B8">04 / 15</text>
+  </g>
+</svg>

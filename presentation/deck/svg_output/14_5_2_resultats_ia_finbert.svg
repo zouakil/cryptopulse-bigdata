@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#0B1120"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="4" fill="#EF4444"/>
+    <text x="50" y="34" font-size="12" font-weight="bold" fill="#EF4444">5. RÉSULTATS — PERFORMANCE IA &amp; FINBERT GPU</text>
+    <text x="50" y="68" font-size="28" font-weight="bold" fill="#F8FAFC">5.2 Évaluation Chronos-2 LoRA (700 j) et Sentiment FinBERT</text>
+    <text x="50" y="92" font-size="14" fill="#94A3B8">Test hors échantillon (embargo 14 j, zéro fuite FRED) face à une référence naïve : solide sur le risque, lucide sur la direction.</text>
+    <line x1="50" y1="106" x2="1230" y2="106" stroke="#24324A"/>
+  </g>
+
+  <g id="res2-chart-700d" data-pptx-bounds="50 120 536 332">
+    <rect x="50" y="120" width="536" height="332" rx="12" fill="#131D31" stroke="#10B981"/>
+    <image href="../images/fig3_chronos2_700d.png" x="58" y="128" width="520" height="316" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+
+  <g id="res2-chart-risk" data-pptx-bounds="602 120 628 332">
+    <rect x="602" y="120" width="628" height="332" rx="12" fill="#131D31" stroke="#38BDF8"/>
+    <image href="../images/fig4_risk_finbert.png" x="610" y="128" width="612" height="316" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+
+  <g id="res2-card-strength" data-pptx-bounds="50 470 376 188">
+    <rect x="50" y="470" width="376" height="188" rx="12" fill="#131D31" stroke="#10B981"/>
+    <text x="72" y="502" font-size="16" font-weight="bold" fill="#10B981">Atouts : Risque &amp; Couloirs 80 %</text>
+    <text x="72" y="530" font-size="13" fill="#CBD5E1">• Couloirs P10–P90 bien calibrés :<tspan x="72" dy="19">  76,0 % (BTC) · 78,7 % (ETH) · 75,6 % (SOL).</tspan></text>
+    <text x="72" y="576" font-size="13" fill="#CBD5E1">• Turbulences capturées vs naïf :<tspan x="72" dy="19">  13/14 BTC (AUC 0,72 vs 2/14 naïf).</tspan></text>
+    <text x="72" y="636" font-size="12" font-weight="bold" fill="#10B981">9/15 ETH (0,60) · 11/13 SOL (0,59).</text>
+  </g>
+
+  <g id="res2-card-nlp" data-pptx-bounds="452 470 376 188">
+    <rect x="452" y="470" width="376" height="188" rx="12" fill="#131D31" stroke="#818CF8"/>
+    <text x="474" y="502" font-size="16" font-weight="bold" fill="#818CF8">Base Presse FinBERT (GPU)</text>
+    <text x="474" y="530" font-size="13" fill="#CBD5E1">157 416 titres notés localement sur GPU<tspan x="474" dy="19">(34 122 positifs, 81 692 neutres,</tspan><tspan x="474" dy="19">41 602 négatifs) avec bruit éliminé.</tspan></text>
+    <text x="474" y="606" font-size="13" fill="#CBD5E1">Signal quotidien injecté comme covariable</text>
+    <text x="474" y="626" font-size="12" fill="#94A3B8">directe dans le modèle unique Chronos-2.</text>
+  </g>
+
+  <g id="res2-card-limits" data-pptx-bounds="854 470 376 188">
+    <rect x="854" y="470" width="376" height="188" rx="12" fill="#131D31" stroke="#F59E0B"/>
+    <text x="876" y="502" font-size="16" font-weight="bold" fill="#F59E0B">Limites Assumées Honnêtement</text>
+    <text x="876" y="530" font-size="13" fill="#CBD5E1">• Direction 14j : 58 % BTC (marge ±14 %),<tspan x="876" dy="19">  52 % ETH, 44 % SOL (proche pile ou face).</tspan></text>
+    <text x="876" y="576" font-size="13" fill="#CBD5E1">• MAE 14j/24h : -2,0 % à -9,5 % vs naïf<tspan x="876" dy="19">  (maintien du prix actuel difficile à battre).</tspan></text>
+    <text x="876" y="636" font-size="12" font-weight="bold" fill="#F59E0B">Utile pour l'alerte risque, pas pour prédire le prix.</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="50 676 1180 34">
+    <line x1="50" y1="678" x2="1230" y2="678" stroke="#24324A"/>
+    <text x="50" y="700" font-size="12" fill="#94A3B8">CryptoPulse · 5.2 Résultats IA &amp; FinBERT</text>
+    <text x="1230" y="700" text-anchor="end" font-size="12" fill="#94A3B8">14 / 15</text>
+  </g>
+</svg>

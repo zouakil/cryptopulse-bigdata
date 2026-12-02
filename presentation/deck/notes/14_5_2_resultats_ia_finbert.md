@@ -1,0 +1,6 @@
+**À dire à l'oral (comment expliquer la performance IA sans survendre) :**
+Ces deux graphiques montrent l'évaluation réelle de **Chronos-2 LoRA** sur `700` jours totalement inconnus (`2025–2026`, avec embargo `14 j` et zéro fuite FRED) :
+- **À gauche :** le prix réel vert reste à **`76,0 %`** à l'intérieur du couloir de probabilité à `80 %` prévu par l'IA (`78,7 %` sur ETH, `75,6 %` sur SOL). L'incertitude estimée est donc fiable.
+- **Au centre :** pour anticiper les semaines de fortes turbulences (barres bleues), le modèle détecte **`13 semaines agitées sur 14`** sur Bitcoin (`AUC = 0,72`) contre seulement **`2/14`** pour la règle naïve qui suppose l'état du jour inchangé (`9/15` sur ETH, `11/13` sur SOL).
+- **À droite :** les `157 416` titres notés par **FinBERT GPU** enrichissent directement ces prévisions.
+- **Conclusion honnête sur les limites :** sur l'horizon `14` jours, la direction exacte hausse/baisse reste proche du pile ou face (`58 %` ± `14 pts` sur BTC) et l'erreur moyenne en dollars (`MAE`) ne bat pas le simple maintien du prix. L'IA apporte une vraie valeur sur la **gestion du risque et les fourchettes**, pas sur la prédiction magique du cours.

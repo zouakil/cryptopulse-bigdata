@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="cover" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#0B1120"/>
+
+  <g id="chrome-top" data-pptx-role="header" data-pptx-bounds="0 0 1280 8">
+    <rect x="0" y="0" width="1280" height="6" fill="#38BDF8"/>
+  </g>
+
+  <g id="hero-deco" data-pptx-role="decoration" data-pptx-bounds="850 110 360 440">
+    <rect x="850" y="110" width="360" height="440" rx="18" fill="#131D31" stroke="#24324A" stroke-width="1.5"/>
+    <rect x="880" y="148" width="300" height="62" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="900" y="176" font-size="13" font-weight="bold" fill="#38BDF8">BRONZE → KAFKA / HDFS</text>
+    <text x="900" y="196" font-size="12" fill="#94A3B8">Binance WS/CSV · FRED API · GDELT 2.0</text>
+    <line x1="1030" y1="210" x2="1030" y2="236" stroke="#38BDF8" stroke-width="2"/>
+    <rect x="880" y="236" width="300" height="62" rx="10" fill="#1E293B" stroke="#818CF8" stroke-width="1.2"/>
+    <text x="900" y="264" font-size="13" font-weight="bold" fill="#818CF8">SILVER → SPARK DISTRIBUÉ</text>
+    <text x="900" y="284" font-size="12" fill="#94A3B8">Unification · Z-score · Embargo &amp; Lag</text>
+    <line x1="1030" y1="298" x2="1030" y2="324" stroke="#818CF8" stroke-width="2"/>
+    <rect x="880" y="324" width="300" height="62" rx="10" fill="#1E293B" stroke="#10B981" stroke-width="1.2"/>
+    <text x="900" y="352" font-size="13" font-weight="bold" fill="#10B981">GOLD → MONGODB &amp; IA GPU</text>
+    <text x="900" y="372" font-size="12" fill="#94A3B8">FinBERT NLP · Chronos-2 LoRA · Études Q1-Q3</text>
+    <line x1="1030" y1="386" x2="1030" y2="412" stroke="#10B981" stroke-width="2"/>
+    <rect x="880" y="412" width="300" height="62" rx="10" fill="#1E293B" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="900" y="440" font-size="13" font-weight="bold" fill="#F59E0B">AIRFLOW &amp; STREAMLIT (:8501)</text>
+    <text x="900" y="460" font-size="12" fill="#94A3B8">DAG 6h + Sync Auto → 3 Onglets Simples</text>
+    <text x="1030" y="518" text-anchor="middle" font-size="12" fill="#94A3B8">BTCUSDT · ETHUSDT · SOLUSDT (2017–2026)</text>
+  </g>
+
+  <g id="cover-badge" data-pptx-bounds="80 120 460 36">
+    <rect x="80" y="120" width="460" height="36" rx="18" fill="#131D31" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="310" y="143" text-anchor="middle" font-size="13" font-weight="bold" fill="#38BDF8">PROJET BIG DATA &amp; IA · ARCHITECTURE MÉDAILLON</text>
+  </g>
+
+  <g id="cover-title-group" data-pptx-bounds="80 185 730 220">
+    <text x="80" y="242" font-size="52" font-weight="bold" fill="#F8FAFC">CryptoPulse</text>
+    <text x="80" y="294" font-size="24" font-weight="bold" fill="#38BDF8">Collecte Temps Réel, Traitement Spark<tspan x="80" dy="32">&amp; Prévision Unifiée Chronos-2 GPU</tspan></text>
+    <text x="80" y="366" font-size="15" fill="#CBD5E1">Pipeline Big Data mesurant l'impact des annonces US et de la presse mondiale<tspan x="80" dy="22">sur BTC, ETH et SOL, avec validation rigoureuse sans fuite d'information.</tspan></text>
+  </g>
+
+  <g id="cover-metrics" data-pptx-bounds="80 420 730 106">
+    <rect x="80" y="420" width="230" height="106" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="100" y="458" font-size="26" font-weight="bold" fill="#38BDF8">13,66 M</text>
+    <text x="100" y="484" font-size="13" font-weight="bold" fill="#F8FAFC">Documents MongoDB</text>
+    <text x="100" y="505" font-size="12" fill="#94A3B8">16 collections · HDFS 906 Mo</text>
+
+    <rect x="330" y="420" width="230" height="106" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="350" y="458" font-size="26" font-weight="bold" fill="#818CF8">157 416</text>
+    <text x="350" y="484" font-size="13" font-weight="bold" fill="#F8FAFC">Titres Notés FinBERT</text>
+    <text x="350" y="505" font-size="12" fill="#94A3B8">Inférence NLP GPU (RTX 3070)</text>
+
+    <rect x="580" y="420" width="230" height="106" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="600" y="458" font-size="26" font-weight="bold" fill="#10B981">700 j</text>
+    <text x="600" y="484" font-size="13" font-weight="bold" fill="#F8FAFC">Validés Hors Échantillon</text>
+    <text x="600" y="505" font-size="12" fill="#94A3B8">50 fenêtres · Embargo 14 j</text>
+  </g>
+
+  <g id="cover-footer-card" data-pptx-bounds="80 578 730 76">
+    <rect x="80" y="578" width="730" height="76" rx="10" fill="#131D31" stroke="#24324A"/>
+    <text x="102" y="608" font-size="14" font-weight="bold" fill="#F8FAFC">Soutenance Académique Big Data — Pipeline End-to-End</text>
+    <text x="102" y="633" font-size="13" fill="#94A3B8">Kafka · Spark Streaming &amp; Batch · HDFS · MongoDB · Apache Airflow · Chronos-2 LoRA · Streamlit</text>
+  </g>
+</svg>

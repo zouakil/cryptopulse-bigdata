@@ -1,0 +1,5 @@
+**À dire à l'oral (comment lire les deux graphiques) :**
+Voici nos premiers résultats empiriques sur l'impact des annonces macroéconomiques américaines :
+- **À gauche (`Q1`, `245` annonces US à la seconde) :** la courbe mesure la corrélation des rendements autour de l'annonce. Le pic net se situe exactement à **`0 seconde`** (`r = 0,638` pour BTC–ETH et `r = 0,557` pour BTC–SOL). Même à l'échelle d'une seconde, les algorithmes arbitrent les trois cryptos simultanément.
+- **Au centre (`Q3`) :** dès la minute `0` d'une publication **CPI**, **FOMC** ou **NFP**, le volume d'échange médian sur Bitcoin bondit de **`4 à 8 fois`** la normale par rapport aux jours ordinaires.
+- **À droite (`Q2`) :** la courbe rouge (volatilité des prix) pique à `t = 0 min`, alors que la courbe bleue (volume d'articles GDELT) ne culmine qu'entre **`+45 et +60 minutes`** (ce qui inclut `~15 min` de délai d'indexation GDELT). Les prix précèdent donc la presse.

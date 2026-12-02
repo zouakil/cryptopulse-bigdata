@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#0B1120"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="4" fill="#EF4444"/>
+    <text x="50" y="34" font-size="12" font-weight="bold" fill="#EF4444">5. RÉSULTATS — ÉTUDES DE MARCHÉ (Q1 · Q2 · Q3)</text>
+    <text x="50" y="68" font-size="28" font-weight="bold" fill="#F8FAFC">5.1 Réactions aux Annonces US (1s) et Cycle Presse (15m)</text>
+    <text x="50" y="92" font-size="14" fill="#94A3B8">Graphiques générés directement depuis MongoDB : 245 annonces à 1 seconde (Q1) et études événementielles Q2 / Q3.</text>
+    <line x1="50" y1="106" x2="1230" y2="106" stroke="#24324A"/>
+  </g>
+
+  <g id="res1-chart-q1" data-pptx-bounds="50 120 536 344">
+    <rect x="50" y="120" width="536" height="344" rx="12" fill="#131D31" stroke="#38BDF8"/>
+    <image href="../images/fig1_q1_1s_sync.png" x="58" y="128" width="520" height="328" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+
+  <g id="res1-chart-q2q3" data-pptx-bounds="602 120 628 344">
+    <rect x="602" y="120" width="628" height="344" rx="12" fill="#131D31" stroke="#F59E0B"/>
+    <image href="../images/fig2_q3_q2_macro_press.png" x="610" y="128" width="612" height="328" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+
+  <g id="res1-card-q1" data-pptx-bounds="50 482 376 176">
+    <rect x="50" y="482" width="376" height="176" rx="12" fill="#131D31" stroke="#38BDF8"/>
+    <text x="72" y="514" font-size="16" font-weight="bold" fill="#38BDF8">Q1 : Réaction Simultanée à 0s</text>
+    <text x="72" y="542" font-size="13" fill="#CBD5E1">À la résolution 1 seconde (245 chocs US),<tspan x="72" dy="20">la corrélation croisée culmine exactement</tspan><tspan x="72" dy="20">à lag = 0s (BTC–ETH r = 0,638 ; SOL 0,557).</tspan></text>
+    <text x="72" y="622" font-size="12" font-weight="bold" fill="#10B981">Preuve : arbitrage algorithmique instantané.</text>
+  </g>
+
+  <g id="res1-card-q3" data-pptx-bounds="452 482 376 176">
+    <rect x="452" y="482" width="376" height="176" rx="12" fill="#131D31" stroke="#F59E0B"/>
+    <text x="474" y="514" font-size="16" font-weight="bold" fill="#F59E0B">Q3 : Choc de Volume à t = 0 min</text>
+    <text x="474" y="542" font-size="13" fill="#CBD5E1">Dès la minute de publication CPI, FOMC<tspan x="474" dy="20">ou NFP, le volume médian BTC est</tspan><tspan x="474" dy="20">multiplié par ×4 à ×8 vs un jour normal.</tspan></text>
+    <text x="474" y="622" font-size="12" font-weight="bold" fill="#F59E0B">Le sursaut reflue ensuite vers ×2 en ~15 min.</text>
+  </g>
+
+  <g id="res1-card-q2" data-pptx-bounds="854 482 376 176">
+    <rect x="854" y="482" width="376" height="176" rx="12" fill="#131D31" stroke="#818CF8"/>
+    <text x="876" y="514" font-size="16" font-weight="bold" fill="#818CF8">Q2 : La Presse Suit le Prix</text>
+    <text x="876" y="542" font-size="13" fill="#CBD5E1">Le pic de dépêches GDELT suit celui<tspan x="876" dy="20">de volatilité prix (+45 à +60 min),</tspan><tspan x="876" dy="20">dont ~15 min de latence d'indexation GDELT.</tspan></text>
+    <text x="876" y="622" font-size="12" font-weight="bold" fill="#94A3B8">Les prix réagissent avant les articles médias.</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="50 676 1180 34">
+    <line x1="50" y1="678" x2="1230" y2="678" stroke="#24324A"/>
+    <text x="50" y="700" font-size="12" fill="#94A3B8">CryptoPulse · 5.1 Résultats Q1 / Q2 / Q3</text>
+    <text x="1230" y="700" text-anchor="end" font-size="12" fill="#94A3B8">13 / 15</text>
+  </g>
+</svg>

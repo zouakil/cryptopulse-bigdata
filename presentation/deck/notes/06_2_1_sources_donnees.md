@@ -1,0 +1,6 @@
+**À dire à l'oral :**
+Nous utilisons exactement les quatre types de collecte demandés dans l'architecture du cours :
+- **API :** WebSocket Binance `1m` en direct, API REST Binance en résolutions `1m` et `1s` (indispensable pour notre question `Q1`), l'API **FRED** pour `18` indicateurs économiques et leurs dates officielles de publication, et le point d'accès temps réel GDELT (`15 min`).
+- **Web Scraping :** notre script `fred_producer.py` parse directement les pages HTML de `federalreserve.gov` via **BeautifulSoup4** afin d'extraire les dates et heures exactes des communiqués **FOMC** (`14:00` heure de New York).
+- **Fichiers CSV :** les archives officielles `data.binance.vision` nous ont permis de reconstruire l'historique `1m` depuis août 2017 (`13,07 millions` de bougies), et GDELT fournit ses lots sous forme tabulée TSV compressée.
+- **Autres sources pertinentes :** la couche tampon **Bronze** en JSON/Parquet et notre référentiel consolidé de `533` chocs macroéconomiques US servent de socle réplicable.

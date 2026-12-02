@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#0B1120"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="4" fill="#10B981"/>
+    <text x="50" y="34" font-size="12" font-weight="bold" fill="#10B981">2. COLLECTE DES DONNÉES</text>
+    <text x="50" y="68" font-size="28" font-weight="bold" fill="#F8FAFC">2.2 Préparation des Données et Schéma Standardisé</text>
+    <text x="50" y="92" font-size="14" fill="#94A3B8">Nettoyage, dédoublonnage, gestion des trous, normalisation causale et schéma intégrant product_id / price / date_price.</text>
+    <line x1="50" y1="106" x2="1230" y2="106" stroke="#24324A"/>
+  </g>
+
+  <g id="prep-steps-col" data-pptx-bounds="50 124 575 532">
+    <rect x="50" y="124" width="575" height="122" rx="10" fill="#131D31" stroke="#38BDF8"/>
+    <text x="72" y="154" font-size="16" font-weight="bold" fill="#38BDF8">1. Nettoyage des Flux Bruts</text>
+    <text x="72" y="180" font-size="13" fill="#CBD5E1">• Filtrage des lignes TSV GDELT malformées (&lt; 16 colonnes).<tspan x="72" dy="20">• Rejet du bruit &lt;PAGE_LINKS&gt;, extraction &lt;PAGE_TITLE&gt; UTF-8.</tspan><tspan x="72" dy="20">• Validation des types numériques OHLCV et prix strictement positifs.</tspan></text>
+
+    <rect x="50" y="260" width="575" height="122" rx="10" fill="#131D31" stroke="#10B981"/>
+    <text x="72" y="290" font-size="16" font-weight="bold" fill="#10B981">2. Suppression des Doublons</text>
+    <text x="72" y="316" font-size="13" fill="#CBD5E1">• Index uniques MongoDB (uniq_symbol_open_time, uniq_news_url,<tspan x="72" dy="20">  uniq_macro_event, uniq_forecast_key) avec upsert idempotent.</tspan><tspan x="72" dy="20">• Dédoublonnage Spark distribué dropDuplicates(["symbol","open_time"]).</tspan></text>
+
+    <rect x="50" y="396" width="575" height="122" rx="10" fill="#131D31" stroke="#F59E0B"/>
+    <text x="72" y="426" font-size="16" font-weight="bold" fill="#F59E0B">3. Gestion des Données Manquantes</text>
+    <text x="72" y="452" font-size="13" fill="#CBD5E1">• Détection auto des trous horaires/journaliers par catch_up.py<tspan x="72" dy="20">  et comblement via CSV Binance ou replay Kafka avant analyse.</tspan><tspan x="72" dy="20">• Réindexation dense 1d/1h et forward-fill strictement causal macro.</tspan></text>
+
+    <rect x="50" y="532" width="575" height="124" rx="10" fill="#131D31" stroke="#818CF8"/>
+    <text x="72" y="562" font-size="16" font-weight="bold" fill="#818CF8">4. Normalisation &amp; Décalage Causal (Zéro Fuite)</text>
+    <text x="72" y="588" font-size="13" fill="#CBD5E1">• Fuseau unifié en UTC (gestion heure d'été NY ZoneInfo).<tspan x="72" dy="20">• Décalage strict FRED selon délai réel (+1 j US, +2 j WALCL, +45 j CPI,</tspan><tspan x="72" dy="20">  +60 j PCE/M2) et z-scores glissants sur 30 jours.</tspan></text>
+  </g>
+
+  <g id="prep-schema-col" data-pptx-bounds="645 124 585 532">
+    <rect x="645" y="124" width="585" height="532" rx="12" fill="#131D31" stroke="#24324A"/>
+    <text x="670" y="158" font-size="18" font-weight="bold" fill="#F8FAFC">5. Schéma des Données Adapté du Modèle</text>
+    <text x="670" y="182" font-size="13" fill="#38BDF8">Champs imposés conservés : product_id · price · date_price</text>
+
+    <rect x="670" y="200" width="535" height="36" rx="6" fill="#1E293B"/>
+    <text x="684" y="223" font-size="13" font-weight="bold" fill="#F8FAFC">Champ du Schéma</text>
+    <text x="850" y="223" font-size="13" font-weight="bold" fill="#F8FAFC">Type</text>
+    <text x="955" y="223" font-size="13" font-weight="bold" fill="#F8FAFC">Exemple CryptoPulse</text>
+
+    <rect x="670" y="242" width="535" height="52" rx="6" fill="#0F172A" stroke="#38BDF8"/>
+    <text x="684" y="266" font-size="13" font-weight="bold" fill="#38BDF8" font-family="Consolas, monospace">product_id</text>
+    <text x="684" y="284" font-size="11" fill="#94A3B8">(mappé à symbol)</text>
+    <text x="850" y="272" font-size="12" fill="#CBD5E1">string</text>
+    <text x="955" y="266" font-size="13" font-weight="bold" fill="#F8FAFC">"BTCUSDT"</text>
+    <text x="955" y="284" font-size="11" fill="#94A3B8">Unifié depuis btc/bitcoin</text>
+
+    <rect x="670" y="302" width="535" height="52" rx="6" fill="#0F172A" stroke="#10B981"/>
+    <text x="684" y="326" font-size="13" font-weight="bold" fill="#10B981" font-family="Consolas, monospace">price</text>
+    <text x="684" y="344" font-size="11" fill="#94A3B8">(cours close spot)</text>
+    <text x="850" y="332" font-size="12" fill="#CBD5E1">float64</text>
+    <text x="955" y="326" font-size="13" font-weight="bold" fill="#F8FAFC">59493.98</text>
+    <text x="955" y="344" font-size="11" fill="#94A3B8">Cours USD/USDT vérifié</text>
+
+    <rect x="670" y="362" width="535" height="52" rx="6" fill="#0F172A" stroke="#F59E0B"/>
+    <text x="684" y="386" font-size="13" font-weight="bold" fill="#F59E0B" font-family="Consolas, monospace">date_price</text>
+    <text x="684" y="404" font-size="11" fill="#94A3B8">(UTC open_time)</text>
+    <text x="850" y="392" font-size="12" fill="#CBD5E1">ISO-UTC</text>
+    <text x="955" y="386" font-size="13" font-weight="bold" fill="#F8FAFC">"2026-12-02T20:21Z"</text>
+    <text x="955" y="404" font-size="11" fill="#94A3B8">Horodatage milliseconde UTC</text>
+
+    <rect x="670" y="422" width="535" height="48" rx="6" fill="#1E293B"/>
+    <text x="684" y="450" font-size="12" font-weight="bold" fill="#818CF8" font-family="Consolas, monospace">+ volume, quote_vol</text>
+    <text x="850" y="450" font-size="12" fill="#CBD5E1">float64</text>
+    <text x="955" y="450" font-size="12" fill="#CBD5E1">412.5 BTC · 24.5 M$ · FinBERT</text>
+
+    <rect x="670" y="486" width="535" height="150" rx="10" fill="#0F172A" stroke="#24324A"/>
+    <text x="686" y="512" font-size="13" font-weight="bold" fill="#38BDF8">Exemple Document Unifié (MongoDB / Silver Parquet) :</text>
+    <text x="686" y="536" font-size="12" fill="#CBD5E1" font-family="Consolas, monospace">{ "product_id": "BTCUSDT", "symbol": "BTCUSDT",<tspan x="686" dy="18">  "price": 59493.98, "date_price": "2026-12-02T20:21:00Z",</tspan><tspan x="686" dy="18">  "volume": 412.50, "vol_z_30d": 0.42, "regime": "BEAR" }</tspan></text>
+    <text x="686" y="616" font-size="12" fill="#94A3B8">Les flux macro &amp; news partagent la même clé UTC (date / date_price).</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="50 676 1180 34">
+    <line x1="50" y1="678" x2="1230" y2="678" stroke="#24324A"/>
+    <text x="50" y="700" font-size="12" fill="#94A3B8">CryptoPulse · 2.2 Préparation des données</text>
+    <text x="1230" y="700" text-anchor="end" font-size="12" fill="#94A3B8">07 / 15</text>
+  </g>
+</svg>

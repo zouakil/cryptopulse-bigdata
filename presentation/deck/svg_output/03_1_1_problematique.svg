@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#0B1120"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="4" fill="#38BDF8"/>
+    <text x="50" y="34" font-size="12" font-weight="bold" fill="#38BDF8">1. CONTEXTE GÉNÉRAL DU PROJET</text>
+    <text x="50" y="68" font-size="28" font-weight="bold" fill="#F8FAFC">1.1 Problématique : Des Flux Hétérogènes et Biaisés</text>
+    <text x="50" y="92" font-size="14" fill="#94A3B8">Marché crypto coté 24h/24 et 7j/7 (BTC, ETH, SOL), exposé aux chocs macroéconomiques US et à l'actualité.</text>
+    <line x1="50" y1="106" x2="1230" y2="106" stroke="#24324A"/>
+  </g>
+
+  <g id="prob-question-banner" data-pptx-bounds="50 124 1180 86">
+    <rect x="50" y="124" width="1180" height="86" rx="12" fill="#131D31" stroke="#38BDF8" stroke-width="1.4"/>
+    <rect x="50" y="124" width="8" height="86" rx="4" fill="#38BDF8"/>
+    <text x="76" y="152" font-size="14" font-weight="bold" fill="#38BDF8">PROBLÈME À RÉSOUDRE</text>
+    <text x="76" y="177" font-size="15" fill="#F8FAFC">Comment collecter, nettoyer, unifier et analyser en temps réel et en différé des flux massifs hétérogènes<tspan x="76" dy="22">pour mesurer les réactions de marché et anticiper les turbulences sans biais ni jargon illisible ?</tspan></text>
+  </g>
+
+  <g id="prob-card-1" data-pptx-bounds="50 234 376 420">
+    <rect x="50" y="234" width="376" height="420" rx="12" fill="#131D31" stroke="#24324A"/>
+    <rect x="50" y="234" width="376" height="6" rx="3" fill="#38BDF8"/>
+    <text x="74" y="274" font-size="18" font-weight="bold" fill="#38BDF8">1. Volumétrie &amp; Hétérogénéité</text>
+    <text x="74" y="310" font-size="14" font-weight="bold" fill="#F8FAFC">Flux à fréquences incompatibles :</text>
+    <text x="74" y="336" font-size="14" fill="#CBD5E1">• Cours WebSocket 1m &amp; 1s continus<tspan x="74" dy="21">  (+13,07 M de bougies historiques).</tspan></text>
+    <text x="74" y="388" font-size="14" fill="#CBD5E1">• Indicateurs macro FRED publiés<tspan x="74" dy="21">  chaque mois, semaine ou jour (18 séries).</tspan></text>
+    <text x="74" y="440" font-size="14" fill="#CBD5E1">• Presse financière non structurée<tspan x="74" dy="21">  GDELT (157 416 titres multi-langues).</tspan></text>
+    <rect x="74" y="500" width="328" height="126" rx="10" fill="#1E293B" stroke="#24324A"/>
+    <text x="90" y="528" font-size="13" font-weight="bold" fill="#38BDF8">Rupture hors ligne critique</text>
+    <text x="90" y="552" font-size="13" fill="#94A3B8">Un arrêt machine crée des trous dans<tspan x="90" dy="20">les flux Kafka : un rattrapage</tspan><tspan x="90" dy="20">automatique est indispensable.</tspan></text>
+  </g>
+
+  <g id="prob-card-2" data-pptx-bounds="452 234 376 420">
+    <rect x="452" y="234" width="376" height="420" rx="12" fill="#131D31" stroke="#24324A"/>
+    <rect x="452" y="234" width="376" height="6" rx="3" fill="#F59E0B"/>
+    <text x="476" y="274" font-size="18" font-weight="bold" fill="#F59E0B">2. Biais &amp; Pièges Analytiques</text>
+    <text x="476" y="310" font-size="14" font-weight="bold" fill="#F8FAFC">3 sources fréquentes d'erreurs :</text>
+    <text x="476" y="336" font-size="14" fill="#CBD5E1">• Fuite temporelle (Lookahead Bias) :<tspan x="476" dy="21">  le CPI d'un mois sort 2–6 sem. après.</tspan></text>
+    <text x="476" y="388" font-size="14" fill="#CBD5E1">• Faux positifs textuels dans les news<tspan x="476" dy="21">  (ex. "Solana Beach", "together").</tspan></text>
+    <text x="476" y="440" font-size="14" fill="#CBD5E1">• Résolution 1 minute insuffisante<tspan x="476" dy="21">  pour trancher BTC vs ETH (Q1).</tspan></text>
+    <rect x="476" y="500" width="328" height="126" rx="10" fill="#1E293B" stroke="#24324A"/>
+    <text x="492" y="528" font-size="13" font-weight="bold" fill="#F59E0B">Sur-apprentissage illusoire</text>
+    <text x="492" y="552" font-size="13" fill="#94A3B8">Sans embargo ni correction des délais<tspan x="492" dy="20">de publication FRED, l'AUC s'envole</tspan><tspan x="492" dy="20">artificiellement car le modèle triche.</tspan></text>
+  </g>
+
+  <g id="prob-card-3" data-pptx-bounds="854 234 376 420">
+    <rect x="854" y="234" width="376" height="420" rx="12" fill="#131D31" stroke="#24324A"/>
+    <rect x="854" y="234" width="376" height="6" rx="3" fill="#EF4444"/>
+    <text x="878" y="274" font-size="18" font-weight="bold" fill="#EF4444">3. Opacité pour l'Utilisateur</text>
+    <text x="878" y="310" font-size="14" font-weight="bold" fill="#F8FAFC">Difficultés côté décision :</text>
+    <text x="878" y="336" font-size="14" fill="#CBD5E1">• Modèles éclatés et complexes<tspan x="878" dy="21">  (matrices de confusion illisibles).</tspan></text>
+    <text x="878" y="388" font-size="14" fill="#CBD5E1">• Absence de référence naïve claire<tspan x="878" dy="21">  et d'intervalle de confiance (± pts).</tspan></text>
+    <text x="878" y="440" font-size="14" fill="#CBD5E1">• Risque d'interprétation en conseil<tspan x="878" dy="21">  financier sur un actif très volatil.</tspan></text>
+    <rect x="878" y="500" width="328" height="126" rx="10" fill="#1E293B" stroke="#24324A"/>
+    <text x="894" y="528" font-size="13" font-weight="bold" fill="#EF4444">Exigence d'honnêteté &amp; clarté</text>
+    <text x="894" y="552" font-size="13" fill="#94A3B8">Privilégier des fourchettes de prix et<tspan x="894" dy="20">des alertes de turbulence simples,</tspan><tspan x="894" dy="20">comparées à une règle naïve.</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="50 676 1180 34">
+    <line x1="50" y1="678" x2="1230" y2="678" stroke="#24324A"/>
+    <text x="50" y="700" font-size="12" fill="#94A3B8">CryptoPulse · 1.1 Problématique</text>
+    <text x="1230" y="700" text-anchor="end" font-size="12" fill="#94A3B8">03 / 15</text>
+  </g>
+</svg>

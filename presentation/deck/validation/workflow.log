@@ -1,0 +1,140 @@
+
+=== 2026-12-02T22:13:05.647Z NOTE id=667b94ccf7e3 ===
+Project initialized: profile=quick; canvas=ppt169; path=C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\cryptopulse_20261202
+
+=== 2026-12-02T22:16:30.992Z PYTHON run=69b4762ba5aa ===
+cwd: C:\Users\zakar\OneDrive\Desktop\CryptoPulse
+argv: ["C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\.venv\\Scripts\\python.exe", "C:\\Users\\zakar\\.gemini\\antigravity-cli\\brain\\f4ff0d69-b28f-482c-b39d-51d274143670\\scratch\\ext_skills\\ppt-master\\skills\\ppt-master\\scripts\\svg_quality_checker.py", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck", "--quick-generate", "--canonical-authoring", "--stage", "early", "--json"]
+stdout:
+  [ERROR] 01_couverture.svg - Failed
+     viewBox: 0 0 1280 720
+     [ERROR] Detected 1 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id="hero-deco">); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates
+     [ERROR] <text> (x=80, y=366; text='Pipeline Big Data me…') exceeds <g id="cover-title-group"> data-pptx-bounds on the vertical axis: content (80.0, 353.2)-(628.1, 393.2), container (80.0, 185.0)-(810.0, 375.0), overflow horizontal 0.0%, vertical 9.6% (error above 5%); expand the root module bounds into available non-overlapping space; otherwise reflow the text
+  [ERROR] 02_plan.svg - Failed
+     viewBox: 0 0 1280 720
+     [ERROR] Detected 2 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id="chrome-header">; <g id="chrome-footer">); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates
+  [ERROR] 03_1_1_problematique.svg - Failed
+     viewBox: 0 0 1280 720
+     [ERROR] Detected 2 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id="chrome-header">; <g id="chrome-footer">); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates
+     [ERROR] <text> contains a nested <tspan> with x; move x/y/non-zero dy to a direct child of <text>
+     [ERROR] <text> contains a nested <tspan> with x; move x/y/non-zero dy to a direct child of <text>
+     [WARN] Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=492, y=552; text='Sans embargo ni corr…'), <text> (x=894, y=552; text='Privilégier des four…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)
+  [ERROR] 04_1_2_solution_proposee.svg - Failed
+     viewBox: 0 0 1280 720
+     [ERROR] Detected 2 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id="chrome-header">; <g id="chrome-footer">); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates
+     [WARN] Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=74, y=192; text='• Rattrapage sans pe…'), <text> (x=74, y=242; text='• Zéro fuite tempore…'), <text> (x=74, y=292; text='• Modèle unifié + NL…'); use supported explicit text positioning when page fit matters (continuation <tspan> lines repeat the parent x; a hanging indent needs its own <text>)
+  [ERROR] 05_1_3_architecture_schema.svg - Failed
+     viewBox: 0 0 1280 720
+     [ERROR] Detected 3 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id="chrome-header">; <g id="arch-arrows">; <g id="chrome-footer">); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates
+     [WARN] Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (5 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): arch-arrows:stroke-width None -> '2.4'; line[103]:stroke-width '2.4' -> None; line[104]:stroke-width '2.4' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)
+  [SUMMARY] Check Summary
+  Total files: 5
+    [OK] Fully passed: 0 (0%)
+    [WARN] With warnings: 0 (0%)
+    [ERROR] With errors: 5 (100%)
+  Provenance categories:
+    blocking: 8          hard findings; gate also requires exit 0
+    introduced: 3        advisory; new or changed
+    inherited: 0         informational; prototype-identical
+    source-import: 0     informational; source-conversion loss
+  [CARRIERS] Actual-use receipt (informational; not a quota)
+    Pages: 5 | text: 155 | images: 0 | icons: 0
+    Geometry: SVG elements 93 | native presets 0 | page-frame elements 18 | marker uses 4
+    Effects: inline emphasis 10 (pages 2) | gradients 0 (pages 0) | filters 0 (pages 0) | text effects 0 (pages 0)
+    Native objects: charts 0 | tables 0 | formulas 0
+    Presets: (none)
+  [REPORT] JSON quality report exported: C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\deck\validation\svg_quality_early_report.json
+=== 2026-12-02T22:16:32.709Z END run=69b4762ba5aa elapsed_ms=1717 output_lines=50 retained=38 omitted=12 ===
+
+=== 2026-12-02T22:17:26.295Z PYTHON run=f6809ea9a9fe ===
+cwd: C:\Users\zakar\OneDrive\Desktop\CryptoPulse
+argv: ["C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\.venv\\Scripts\\python.exe", "C:\\Users\\zakar\\.gemini\\antigravity-cli\\brain\\f4ff0d69-b28f-482c-b39d-51d274143670\\scratch\\ext_skills\\ppt-master\\skills\\ppt-master\\scripts\\svg_quality_checker.py", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck", "--quick-generate", "--canonical-authoring", "--stage", "early", "--json"]
+stdout:
+  [OK] 01_couverture.svg - Passed
+  [SUMMARY] Check Summary
+  Total files: 5
+    [OK] Fully passed: 5 (100%)
+    [WARN] With warnings: 0 (0%)
+    [ERROR] With errors: 0 (0%)
+  Provenance categories:
+    blocking: 0          hard findings; gate also requires exit 0
+    introduced: 0        advisory; new or changed
+    inherited: 0         informational; prototype-identical
+    source-import: 0     informational; source-conversion loss
+  [CARRIERS] Actual-use receipt (informational; not a quota)
+    Pages: 5 | text: 156 | images: 0 | icons: 0
+    Geometry: SVG elements 93 | native presets 0 | page-frame elements 17 | marker uses 4
+  [REPORT] JSON quality report exported: C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\deck\validation\svg_quality_early_report.json
+=== 2026-12-02T22:17:27.926Z END run=f6809ea9a9fe elapsed_ms=1631 output_lines=31 retained=15 omitted=16 ===
+
+=== 2026-12-02T22:20:11.728Z PYTHON run=7d5e9ce926a7 ===
+cwd: C:\Users\zakar\OneDrive\Desktop\CryptoPulse
+argv: ["C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\.venv\\Scripts\\python.exe", "C:\\Users\\zakar\\.gemini\\antigravity-cli\\brain\\f4ff0d69-b28f-482c-b39d-51d274143670\\scratch\\ext_skills\\ppt-master\\skills\\ppt-master\\scripts\\svg_quality_checker.py", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck", "--quick-generate", "--canonical-authoring", "--stage", "final", "--json"]
+stdout:
+  [OK] 01_couverture.svg - Passed
+  [ERROR] 07_2_2_preparation_schema.svg - Failed
+     [ERROR] Invalid XML: mismatched tag: line 27, column 289 — SVG must be well-formed XML. Use raw Unicode for typography (—, ©, →, NBSP); escape XML reserved chars as &amp; &lt; &gt; &quot; &apos; (see references/shared-standards-core.md §1).
+  [OK] 08_2_3_ingestion_kafka.svg - Passed
+     viewBox: 0 0 1280 720
+  [OK] 09_3_1_unification_references.svg - Passed
+     viewBox: 0 0 1280 720
+  [SUMMARY] Check Summary
+  Total files: 15
+    [OK] Fully passed: 14 (93%)
+    [WARN] With warnings: 0 (0%)
+    [ERROR] With errors: 2 (13%)
+  Provenance categories:
+    blocking: 2          hard findings; gate also requires exit 0
+    introduced: 0        advisory; new or changed
+    inherited: 0         informational; prototype-identical
+    source-import: 0     informational; source-conversion loss
+  [CARRIERS] Actual-use receipt (informational; not a quota)
+    Pages: 14 | text: 376 | images: 4 | icons: 0
+    Geometry: SVG elements 219 | native presets 0 | page-frame elements 30 | marker uses 11
+    [ERROR] 07_2_2_preparation_schema.svg: unable to inspect SVG Layout metadata: mismatched tag: line 27, column 289
+    1. XML well-formedness: write typography as raw Unicode (—, ©, →, NBSP); escape XML reserved chars as &amp; &lt; &gt; &quot; &apos; — never use HTML named entities like &nbsp; &mdash; &copy;
+    2. viewBox issues: root viewBox is the canvas authority (see references/canvas-formats.md)
+    3. Paint recommendation: generated SVG prefers uppercase #RRGGBB plus channel-specific opacity; compatible alternatives remain non-blocking
+    4. foreignObject: Use <text> + <tspan> for manual line breaks
+  [REPORT] JSON quality report exported: C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\deck\validation\svg_quality_report.json
+=== 2026-12-02T22:20:14.565Z END run=7d5e9ce926a7 elapsed_ms=2837 output_lines=63 retained=26 omitted=37 ===
+
+=== 2026-12-02T22:20:29.588Z PYTHON run=91d154e94911 ===
+cwd: C:\Users\zakar\OneDrive\Desktop\CryptoPulse
+argv: ["C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\.venv\\Scripts\\python.exe", "C:\\Users\\zakar\\.gemini\\antigravity-cli\\brain\\f4ff0d69-b28f-482c-b39d-51d274143670\\scratch\\ext_skills\\ppt-master\\skills\\ppt-master\\scripts\\svg_quality_checker.py", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck", "--quick-generate", "--canonical-authoring", "--stage", "final", "--json"]
+stdout:
+  [OK] 01_couverture.svg - Passed
+  [SUMMARY] Check Summary
+  Total files: 15
+    [OK] Fully passed: 15 (100%)
+    [WARN] With warnings: 0 (0%)
+    [ERROR] With errors: 0 (0%)
+  Provenance categories:
+    blocking: 0          hard findings; gate also requires exit 0
+    introduced: 0        advisory; new or changed
+    inherited: 0         informational; prototype-identical
+    source-import: 0     informational; source-conversion loss
+  [CARRIERS] Actual-use receipt (informational; not a quota)
+    Pages: 15 | text: 416 | images: 4 | icons: 0
+    Geometry: SVG elements 234 | native presets 0 | page-frame elements 31 | marker uses 11
+  [REPORT] JSON quality report exported: C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\deck\validation\svg_quality_report.json
+=== 2026-12-02T22:20:33.138Z END run=91d154e94911 elapsed_ms=3550 output_lines=52 retained=15 omitted=37 ===
+
+=== 2026-12-02T22:21:11.706Z PYTHON run=45fdc2f21f24 ===
+cwd: C:\Users\zakar\OneDrive\Desktop\CryptoPulse
+argv: ["C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\.venv\\Scripts\\python.exe", "C:\\Users\\zakar\\.gemini\\antigravity-cli\\brain\\f4ff0d69-b28f-482c-b39d-51d274143670\\scratch\\ext_skills\\ppt-master\\skills\\ppt-master\\scripts\\total_md_split.py", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck"]
+stdout:
+  [OK] SVG files and notes have one-to-one correspondence
+  [Done] Successfully generated 15/15 file(s)
+  [Done] Notes splitting complete
+=== 2026-12-02T22:21:11.724Z END run=45fdc2f21f24 elapsed_ms=17 output_lines=24 retained=3 omitted=21 ===
+
+=== 2026-12-02T22:21:11.976Z PYTHON run=158011eb65ab ===
+cwd: C:\Users\zakar\OneDrive\Desktop\CryptoPulse
+argv: ["C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\.venv\\Scripts\\python.exe", "C:\\Users\\zakar\\.gemini\\antigravity-cli\\brain\\f4ff0d69-b28f-482c-b39d-51d274143670\\scratch\\ext_skills\\ppt-master\\skills\\ppt-master\\scripts\\svg_to_pptx.py", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck", "--quick-generate", "--with-notes", "-t", "fade", "-o", "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\CryptoPulse_Presentation_FR.pptx"]
+stdout:
+  [Done] Saved: C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\CryptoPulse_Presentation_FR.pptx
+    [POSTFLIGHT] status=passed quality_gate=passed slides=15 warning_categories=0
+    [PPTX] C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\CryptoPulse_Presentation_FR.pptx
+    [REPORT] C:\Users\zakar\OneDrive\Desktop\CryptoPulse\presentation\deck\validation\CryptoPulse_Presentation_FR.report.json
+=== 2026-12-02T22:21:16.384Z END run=158011eb65ab elapsed_ms=4408 output_lines=66 retained=4 omitted=62 ===

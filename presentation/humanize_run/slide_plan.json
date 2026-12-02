@@ -1,0 +1,137 @@
+[
+  {
+    "slide_id": "S01",
+    "role": "hook",
+    "title": "CryptoPulse",
+    "message": "Collecte Temps Réel, Traitement Spark & Prévision Unifiée Chronos-2 GPU",
+    "visible_content": ["CryptoPulse", "13,66 M", "157 416", "700 j"],
+    "speaker_intent": "Présentation générale de CryptoPulse : pipeline Médaillon Bronze Silver Gold croisant prix temps réel Binance, macroéconomie et FinBERT GPU Chronos-2 LoRA.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S02",
+    "role": "context",
+    "title": "Plan de Présentation : Structure Officielle du Projet",
+    "message": "Enchaînement exact en 5 parties conforme au modèle académique.",
+    "visible_content": ["1. CONTEXTE GÉNÉRAL DU PROJET", "2. COLLECTE DES DONNÉES", "3. ANALYSE DES DONNÉES", "4. ORCHESTRATION AVEC AIRFLOW", "5. RÉSULTATS & CONCLUSION"],
+    "speaker_intent": "Annoncer les cinq parties exactes du projet : contexte général, collecte sous Kafka, analyse Spark et MongoDB, orchestration Airflow et résultats chiffrés.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S03",
+    "role": "tension",
+    "title": "1.1 Problématique : Des Flux Hétérogènes et Biaisés",
+    "message": "Marché crypto 24h/24 et 7j/7 exposé aux chocs US et pièges analytiques.",
+    "visible_content": ["Volumétrie & Hétérogénéité", "Biais & Pièges Analytiques", "Opacité pour l'Utilisateur"],
+    "speaker_intent": "Expliquer les trois difficultés réelles : volumétrie discontinue, lookahead bias des séries macro comme le CPI, faux positifs Solana Beach, et opacité ML.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S04",
+    "role": "method",
+    "title": "1.2 Solution Proposée : Plateforme Médaillon CryptoPulse",
+    "message": "Architecture Lambda Bronze Silver Gold avec rattrapage auto et Chronos-2.",
+    "visible_content": ["Réponse à la Problématique", "Objectifs Opérationnels", "Données Collectées"],
+    "speaker_intent": "Présenter CryptoPulse : start.ps1 smart_sync.py pour combler les coupures, séries FRED décalées sans fuite, modèle unique Chronos-2 LoRA et provenance Binance FRED GDELT.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S05",
+    "role": "method",
+    "title": "1.3 Architecture Globale et Circulation des Données",
+    "message": "Chaîne Big Data en 5 couches de bout en bout.",
+    "visible_content": ["1. SOURCES", "2. COLLECTE & KAFKA", "3. SPARK & IA GPU", "4. STOCKAGE & DAG", "5. VISUALISATION"],
+    "speaker_intent": "Décrire de gauche à droite les cinq couches : Sources vers topics Kafka, Spark Streaming 10s et 6 jobs batch, HDFS et MongoDB, Airflow et dashboard Streamlit.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S06",
+    "role": "method",
+    "title": "2.1 Sources de Données et Méthodes de Collecte",
+    "message": "Couverture des 4 modes : API, Web Scraping, Fichiers CSV et autres.",
+    "visible_content": ["API", "Web Scraping", "Fichiers CSV", "Autres Sources"],
+    "speaker_intent": "Détailler les quatre collectes du cours : API Binance FRED GDELT, Web Scraping BeautifulSoup4 sur federalreserve.gov FOMC, fichiers CSV Binance et tampon Bronze.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S07",
+    "role": "method",
+    "title": "2.2 Préparation des Données et Schéma Standardisé",
+    "message": "Nettoyage, dédoublonnage, données manquantes, normalisation et product_id price date_price.",
+    "visible_content": ["Nettoyage", "Suppression des Doublons", "product_id", "price", "date_price"],
+    "speaker_intent": "Expliquer les quatre étapes de préparation et montrer la conservation explicite du schéma product_id price date_price en UTC sans fuite temporelle.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S08",
+    "role": "method",
+    "title": "2.3 Ingestion Distribuée via Apache Kafka",
+    "message": "Organisation par topics price, news, annonces et transfert vers MongoDB et HDFS.",
+    "visible_content": ["Topic : price", "Topic : news", "Topic : annonces", "Spark Streaming"],
+    "speaker_intent": "Expliquer Kafka acks=all et les trois topics price news annonces, le consumer_price Spark 10s vers MongoDB HDFS et la transparence sur les producteurs.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S09",
+    "role": "proof",
+    "title": "3.1 Unification des Produits et Élimination des Références",
+    "message": "Principe Dell XPS 9000 / 2000 appliqué aux actifs crypto.",
+    "visible_content": ["Dell XPS 9000", "Dell XPS 2000", "COIN_PATTERNS", "Solana Beach"],
+    "speaker_intent": "Illustrer le principe Dell XPS 9000 et Dell XPS 2000 puis son adaptation via COIN_PATTERNS vers BTCUSDT ETHUSDT SOLUSDT en rejetant Solana Beach et together.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S10",
+    "role": "method",
+    "title": "3.2 Intégration, Agrégation Spark et Modèles IA",
+    "message": "Jointures multi-sources, FinBERT GPU 157 416 titres et Chronos-2 LoRA.",
+    "visible_content": ["Intégration Multi-Sources", "ProsusAI/finbert", "Chronos-2 LoRA GPU"],
+    "speaker_intent": "Présenter les jointures Spark Prix Macro FinBERT sur timestamp UTC, les agrégations 1h et 1d, FinBERT 157 416 titres et Chronos-2 LoRA validé avec embargo 14 jours.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S11",
+    "role": "proof",
+    "title": "3.3 Stockage des Résultats : MongoDB & Lac HDFS",
+    "message": "16 collections MongoDB (13,66 M docs) et 3 395 fichiers Parquet HDFS.",
+    "visible_content": ["13 664 702 docs", "HDFS Parquet", "forecasts"],
+    "speaker_intent": "Présenter la séparation HDFS 906,6 Mo pour l'historique analytique et les 16 collections MongoDB indexées servant le dashboard en moins de 20 millisecondes.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S12",
+    "role": "method",
+    "title": "4. Orchestration par Apache Airflow & Enchaînement DAG",
+    "message": "DAG cryptopulse_medallion_pipeline : Collecte → Ingestion → Spark → MongoDB → Visualisation.",
+    "visible_content": ["1. Collecte", "2. Ingestion", "3. Spark", "4. MongoDB", "5. Visualisation"],
+    "speaker_intent": "Détailler le DAG Collecte Ingestion Spark MongoDB Visualisation, les dépendances et expliquer honnêtement l'équivalence entre Airflow Docker et start.ps1 smart_sync.py.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": true, "kind": "svg-html"}}
+  },
+  {
+    "slide_id": "S13",
+    "role": "proof",
+    "title": "5.1 Réactions aux Annonces US (1s) et Cycle Presse (15m)",
+    "message": "Résultats empiriques Q1 (0s), Q3 (volume ×4–×8) et Q2 (+45–60 min).",
+    "visible_content": ["Q1 : Réaction Simultanée à 0s", "Q3 : Choc de Volume", "Q2 : La Presse Suit le Prix"],
+    "speaker_intent": "Lire les graphiques Q1 à 0 seconde r=0,638 et r=0,557 sur 245 chocs, Q3 volume multiplié par 4 à 8 fois et Q2 pic presse GDELT décalé après la volatilité prix.",
+    "media": {"image": {"needed": true, "kind": "chart-png"}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S14",
+    "role": "proof",
+    "title": "5.2 Évaluation Chronos-2 LoRA (700 j) et Sentiment FinBERT",
+    "message": "Couloir 80 % fiable (76–79 %) et 13/14 turbulences BTC ; limites honnêtes sur la direction.",
+    "visible_content": ["13/14 BTC", "157 416 titres", "Limites Assumées"],
+    "speaker_intent": "Expliquer Chronos-2 LoRA sur 700 jours avec couloir 76 % à 79 %, 13/14 turbulences capturées vs naïf 2/14, FinBERT 157 416 titres et limites honnêtes direction MAE.",
+    "media": {"image": {"needed": true, "kind": "chart-png"}, "diagram": {"needed": false}}
+  },
+  {
+    "slide_id": "S15",
+    "role": "takeaway",
+    "title": "5.3 Interface Utilisateur Simple et Conclusion Générale",
+    "message": "Dashboard Streamlit en 3 onglets simples et bilan critique face à la problématique.",
+    "visible_content": ["Market Today", "History & AI Forecast", "Economy & News Impact", "Conclusion Générale"],
+    "speaker_intent": "Présenter les trois onglets Streamlit simples avec mention non-conseil et conclure sur les trois réponses à la problématique : résilience, zéro biais et transparence.",
+    "media": {"image": {"needed": false}, "diagram": {"needed": false}}
+  }
+]

@@ -1,0 +1,255 @@
+{
+  "schema": "ppt-master.pptx-postflight-report.v1",
+  "status": "passed",
+  "output": {
+    "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\CryptoPulse_Presentation_FR.pptx",
+    "bytes": 1468107
+  },
+  "source": {
+    "svg_slide_count": 15,
+    "layout_definition_count": 0,
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "1ea6084393cb48c43b96c4d1fd81293a227506a14415cc9ec0803f7710e0f336",
+      "file_count": 15,
+      "files": [
+        {
+          "file": "01_couverture.svg",
+          "sha256": "48cc02023167fca0f9747b9f03ab1a5600ffda6b93931947cf3b2b075ee0fd69"
+        },
+        {
+          "file": "02_plan.svg",
+          "sha256": "437b58a070f6ec660feb32b616f791c8c7c2fa683dd560cdd95a882d19147026"
+        },
+        {
+          "file": "03_1_1_problematique.svg",
+          "sha256": "fbe2002dc7025a245655f04445580c103accb0346480adc9dc91197271fa380c"
+        },
+        {
+          "file": "04_1_2_solution_proposee.svg",
+          "sha256": "c0ec0903848e3a4c17ee79ff51b898ad0989c6f01d97767f599308d8e44475b3"
+        },
+        {
+          "file": "05_1_3_architecture_schema.svg",
+          "sha256": "53c162094c129e204b2bccd7e738879de7cc75ad17e8249da3c9431b0aca8cc4"
+        },
+        {
+          "file": "06_2_1_sources_donnees.svg",
+          "sha256": "bdeb2a2cf3ac48e382854309853c275b8f7e47667e04309329b7af1de0450746"
+        },
+        {
+          "file": "07_2_2_preparation_schema.svg",
+          "sha256": "aaa8b87c3b38dd3372e001ca4dd991051bcc078b32350c8671afcfc87d98dd49"
+        },
+        {
+          "file": "08_2_3_ingestion_kafka.svg",
+          "sha256": "99efac02de6dbeaf533ad56de2a41a22dd5d4fe15afc841ba89bcef77267bb0b"
+        },
+        {
+          "file": "09_3_1_unification_references.svg",
+          "sha256": "cad967aaf91887fc8df986fe059324d9c1021758991c48ac62ee9cbe7c906512"
+        },
+        {
+          "file": "10_3_2_integration_agregation.svg",
+          "sha256": "adf54858691be9d8068fdfa2b38838bd29a45ae11692b277dd106165b6fd0302"
+        },
+        {
+          "file": "11_3_3_stockage_mongodb.svg",
+          "sha256": "a555ed616944c81711f9e62efebd30468f8051a9d6c9badf203d55bfff4aa337"
+        },
+        {
+          "file": "12_4_orchestration_airflow.svg",
+          "sha256": "8bfcae02e6f2e9618cc24d496952615dd9b5c75be62dfe792807d235ed2bae3c"
+        },
+        {
+          "file": "13_5_1_resultats_macro_sync.svg",
+          "sha256": "5ddfd7d881d0dfe0d3e8d589e2bf38303e97433866a3381b0940b4823d5cd561"
+        },
+        {
+          "file": "14_5_2_resultats_ia_finbert.svg",
+          "sha256": "013d7f013c4a8ef065540cea83524801457df519505f6f50b614c5bdd7e49a57"
+        },
+        {
+          "file": "15_5_3_interface_conclusion.svg",
+          "sha256": "d690678f575c1424b0465b83d1ac61d5909a07b77279803563f9604b991b6f33"
+        }
+      ]
+    },
+    "authoring_roundtrip": null
+  },
+  "package": {
+    "zip_integrity": "passed",
+    "corrupt_member": null,
+    "slides": 15,
+    "notes": 15,
+    "masters": 1,
+    "layouts": 1
+  },
+  "checks": {
+    "zip_integrity": "passed",
+    "slide_count": "passed",
+    "internal_relationships": "enforced-at-build",
+    "structured_package": "not-applicable",
+    "transitions": "enforced-at-build",
+    "animations": "enforced-at-build",
+    "project_svg_contract": "enforced-at-build",
+    "compatibility_normalization": "not-applicable",
+    "authoring_roundtrip": "not-applicable",
+    "quality_gate": "passed",
+    "quality_warnings": "passed",
+    "template_tokens": "passed",
+    "external_images": "passed",
+    "font_portability": "passed"
+  },
+  "quality": {
+    "status": "loaded",
+    "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck\\validation\\svg_quality_report.json",
+    "schema": "ppt-master.svg-quality-report.v1",
+    "stage": "final",
+    "source_match": "passed",
+    "source_fingerprint": {
+      "algorithm": "sha256",
+      "digest": "1ea6084393cb48c43b96c4d1fd81293a227506a14415cc9ec0803f7710e0f336",
+      "file_count": 15,
+      "files": [
+        {
+          "file": "01_couverture.svg",
+          "sha256": "48cc02023167fca0f9747b9f03ab1a5600ffda6b93931947cf3b2b075ee0fd69"
+        },
+        {
+          "file": "02_plan.svg",
+          "sha256": "437b58a070f6ec660feb32b616f791c8c7c2fa683dd560cdd95a882d19147026"
+        },
+        {
+          "file": "03_1_1_problematique.svg",
+          "sha256": "fbe2002dc7025a245655f04445580c103accb0346480adc9dc91197271fa380c"
+        },
+        {
+          "file": "04_1_2_solution_proposee.svg",
+          "sha256": "c0ec0903848e3a4c17ee79ff51b898ad0989c6f01d97767f599308d8e44475b3"
+        },
+        {
+          "file": "05_1_3_architecture_schema.svg",
+          "sha256": "53c162094c129e204b2bccd7e738879de7cc75ad17e8249da3c9431b0aca8cc4"
+        },
+        {
+          "file": "06_2_1_sources_donnees.svg",
+          "sha256": "bdeb2a2cf3ac48e382854309853c275b8f7e47667e04309329b7af1de0450746"
+        },
+        {
+          "file": "07_2_2_preparation_schema.svg",
+          "sha256": "aaa8b87c3b38dd3372e001ca4dd991051bcc078b32350c8671afcfc87d98dd49"
+        },
+        {
+          "file": "08_2_3_ingestion_kafka.svg",
+          "sha256": "99efac02de6dbeaf533ad56de2a41a22dd5d4fe15afc841ba89bcef77267bb0b"
+        },
+        {
+          "file": "09_3_1_unification_references.svg",
+          "sha256": "cad967aaf91887fc8df986fe059324d9c1021758991c48ac62ee9cbe7c906512"
+        },
+        {
+          "file": "10_3_2_integration_agregation.svg",
+          "sha256": "adf54858691be9d8068fdfa2b38838bd29a45ae11692b277dd106165b6fd0302"
+        },
+        {
+          "file": "11_3_3_stockage_mongodb.svg",
+          "sha256": "a555ed616944c81711f9e62efebd30468f8051a9d6c9badf203d55bfff4aa337"
+        },
+        {
+          "file": "12_4_orchestration_airflow.svg",
+          "sha256": "8bfcae02e6f2e9618cc24d496952615dd9b5c75be62dfe792807d235ed2bae3c"
+        },
+        {
+          "file": "13_5_1_resultats_macro_sync.svg",
+          "sha256": "5ddfd7d881d0dfe0d3e8d589e2bf38303e97433866a3381b0940b4823d5cd561"
+        },
+        {
+          "file": "14_5_2_resultats_ia_finbert.svg",
+          "sha256": "013d7f013c4a8ef065540cea83524801457df519505f6f50b614c5bdd7e49a57"
+        },
+        {
+          "file": "15_5_3_interface_conclusion.svg",
+          "sha256": "d690678f575c1424b0465b83d1ac61d5909a07b77279803563f9604b991b6f33"
+        }
+      ]
+    },
+    "summary": {
+      "total": 15,
+      "passed": 15,
+      "warnings": 0,
+      "errors": 0
+    },
+    "categories": {
+      "blocking": {
+        "count": 0,
+        "issues": []
+      },
+      "introduced": {
+        "count": 0,
+        "issues": []
+      },
+      "inherited": {
+        "count": 0,
+        "issues": []
+      },
+      "source-import": {
+        "count": 0,
+        "summary": {
+          "warning_count": 0,
+          "by_code": {}
+        }
+      }
+    }
+  },
+  "resources": {
+    "unresolved_template_tokens": [],
+    "fonts": {
+      "stacks": [
+        "Consolas, monospace",
+        "Segoe UI, Arial, sans-serif"
+      ],
+      "generic_only_stacks": [],
+      "unsafe_exported_faces": []
+    },
+    "images": {
+      "data_uri": 0,
+      "local": 4,
+      "external": 0,
+      "external_references": []
+    }
+  },
+  "export_policy": {
+    "project_svg_contract": "strict",
+    "dangerous_normalization_count": 0
+  },
+  "deck_motion": {
+    "transition": {
+      "effect": "fade",
+      "effect_options": {},
+      "duration": 0.4,
+      "auto_advance": null,
+      "sound": null
+    },
+    "animation": {
+      "effect": "none",
+      "effect_request": null,
+      "duration": 0.4,
+      "stagger": 0.5,
+      "trigger": "after-previous"
+    },
+    "cli_overrides": {
+      "transition": true,
+      "transition_duration": false,
+      "auto_advance": false,
+      "transition_sound": false,
+      "animation": false,
+      "animation_duration": false,
+      "animation_stagger": false,
+      "animation_trigger": false
+    },
+    "narration_timings": false
+  },
+  "backup_path": null,
+  "conversion_trace_path": null
+}
