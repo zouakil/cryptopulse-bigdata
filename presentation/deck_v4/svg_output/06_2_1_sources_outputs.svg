@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">2. COLLECTE DES DONNÉES</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">2.1 Sources, Sorties Exactes (Outputs) et Stockage Initial</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Ce que renvoie concrètement chaque API / scraping / fichier CSV et où la donnée brute est écrite.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="sources-table" data-pptx-bounds="64 130 1152 518">
+    <rect x="64" y="130" width="1152" height="46" fill="#1E3A8A"/>
+    <text x="82" y="159" font-size="14" font-weight="bold" fill="#FFFFFF">Méthode &amp; Source</text>
+    <text x="310" y="159" font-size="14" font-weight="bold" fill="#FFFFFF">Fréquence</text>
+    <text x="456" y="159" font-size="14" font-weight="bold" fill="#FFFFFF">Format &amp; champs exacts en sortie (Output)</text>
+    <text x="900" y="159" font-size="14" font-weight="bold" fill="#FFFFFF">Destination immédiate</text>
+
+    <rect x="64" y="176" width="1152" height="122" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="82" y="210" font-size="15" font-weight="bold" fill="#2563EB">1. API Temps Réel &amp; REST</text>
+    <text x="82" y="232" font-size="13" font-weight="bold" fill="#0F172A">Binance WS &amp; /api/v3/klines<tspan x="82" dy="20">FRED API (18 séries US)</tspan></text>
+    <text x="310" y="210" font-size="13" fill="#334155">1 bougie / min<tspan x="310" dy="20">(fermée k["x"])</tspan><tspan x="310" dy="22">REST 1s (Q1)</tspan><tspan x="310" dy="20">FRED : / 1 h</tspan></text>
+    <text x="456" y="206" font-size="13" fill="#334155">• Binance JSON : symbol, open_time, close_time,<tspan x="456" dy="20">  open, high, low, close, volume, quote_volume, trades.</tspan><tspan x="456" dy="22">• FRED JSON : observations (date, value) sur CPI, PCE,</tspan><tspan x="456" dy="20">  DFF, taux 10Y/2Y, VIX, M2 + release/dates réelles.</tspan></text>
+    <text x="900" y="210" font-size="13" fill="#0F172A">Binance → Topic Kafka price<tspan x="900" dy="22">FRED → Bronze HDFS +</tspan><tspan x="900" dy="20">Topic annonces + Mongo</tspan></text>
+
+    <rect x="64" y="298" width="1152" height="106" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="82" y="334" font-size="15" font-weight="bold" fill="#D97706">2. Web Scraping</text>
+    <text x="82" y="356" font-size="13" font-weight="bold" fill="#0F172A">federalreserve.gov (FOMC)</text>
+    <text x="310" y="334" font-size="13" fill="#334155">Sync horaire<tspan x="310" dy="20">&amp; démarrage</tspan></text>
+    <text x="456" y="332" font-size="13" fill="#334155">• HTML parsé (BeautifulSoup4) : extraction des dates<tspan x="456" dy="20">  officielles de réunions FOMC calées à 14:00 New York</tspan><tspan x="456" dy="20">  et converties en t0_utc précis (+533 chocs US).</tspan></text>
+    <text x="900" y="334" font-size="13" fill="#0F172A">Topic Kafka annonces<tspan x="900" dy="22">&amp; Mongo macro_events</tspan><tspan x="900" dy="20">+ sauvegarde Bronze</tspan></text>
+
+    <rect x="64" y="404" width="1152" height="118" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="82" y="440" font-size="15" font-weight="bold" fill="#059669">3. Fichiers CSV / TSV</text>
+    <text x="82" y="462" font-size="13" font-weight="bold" fill="#0F172A">data.binance.vision (.zip)<tspan x="82" dy="20">GDELT 2.0 GKG (.csv.zip)</tspan></text>
+    <text x="310" y="440" font-size="13" fill="#334155">Archives mens.<tspan x="310" dy="20">(depuis 2017)</tspan><tspan x="310" dy="22">GDELT : / 15 min</tspan></text>
+    <text x="456" y="436" font-size="13" fill="#334155">• CSV Binance : 12 colonnes OHLCV rejouées (13,07 M).<tspan x="456" dy="22">• TSV GDELT (27 col.) : horodatage, URL, domaine,</tspan><tspan x="456" dy="20">  V2Tone et titre extrait de &lt;PAGE_TITLE&gt;.</tspan></text>
+    <text x="900" y="440" font-size="13" fill="#0F172A">Binance → Replay price<tspan x="900" dy="22">GDELT → Topic news</tspan><tspan x="900" dy="20">+ Mongo + cache Bronze</tspan></text>
+
+    <rect x="64" y="522" width="1152" height="112" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="82" y="558" font-size="15" font-weight="bold" fill="#475569">4. Autres &amp; Bronze</text>
+    <text x="82" y="580" font-size="13" font-weight="bold" fill="#0F172A">data/bronze &amp; FinBERT GPU</text>
+    <text x="310" y="558" font-size="13" fill="#334155">À chaque lot<tspan x="310" dy="20">&amp; rattrapage</tspan></text>
+    <text x="456" y="554" font-size="13" fill="#334155">• Bronze JSON/HDFS : payload brut archivé sur disque/HDFS.<tspan x="456" dy="22">• Inférence FinBERT : ajoute finbert_pos, finbert_neg,</tspan><tspan x="456" dy="20">  finbert_neu, finbert_score ([-1, +1]) et finbert_label.</tspan></text>
+    <text x="900" y="558" font-size="13" fill="#0F172A">HDFS /cryptopulse/bronze<tspan x="900" dy="22">&amp; Mongo news_articles</tspan><tspan x="900" dy="20">(157 416 titres scorés)</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 2.1 Sources et sorties exactes</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">06 / 18</text>
+  </g>
+</svg>

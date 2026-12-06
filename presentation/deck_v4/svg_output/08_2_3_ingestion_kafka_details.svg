@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">2. COLLECTE DES DONNÉES</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">2.3 Ingestion Kafka : 3 Producers, 3 Topics et 1 Consumer Streaming</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Broker confluentinc/cp-kafka:7.6.1 (rétention 168 h · Kafka UI sur port 8081) et flux réel vers le stockage.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="kafka-table" data-pptx-bounds="64 126 1152 246">
+    <rect x="64" y="126" width="1152" height="38" fill="#1E3A8A"/>
+    <text x="82" y="150" font-size="14" font-weight="bold" fill="#FFFFFF">Producer Python</text>
+    <text x="270" y="150" font-size="14" font-weight="bold" fill="#FFFFFF">Topic · Partitions · Clé</text>
+    <text x="530" y="150" font-size="14" font-weight="bold" fill="#FFFFFF">Format exact dans Kafka</text>
+    <text x="880" y="150" font-size="14" font-weight="bold" fill="#FFFFFF">Lecture / Stockage suivant</text>
+
+    <rect x="64" y="164" width="1152" height="68" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="82" y="190" font-size="14" font-weight="bold" fill="#2563EB">binance_producer</text>
+    <text x="82" y="212" font-size="12" fill="#64748B">(WebSocket continu)</text>
+    <text x="270" y="190" font-size="14" font-weight="bold" fill="#0F172A">price</text>
+    <text x="270" y="212" font-size="12" fill="#475569">3 partitions · clé = symbol</text>
+    <text x="530" y="190" font-size="13" fill="#334155">1 message JSON par bougie 1m<tspan x="530" dy="19">fermée (OHLCV, quote_vol, trades)</tspan></text>
+    <text x="880" y="190" font-size="13" font-weight="bold" fill="#0F766E">Spark Streaming consumer_price</text>
+    <text x="880" y="212" font-size="12" fill="#334155">→ Mongo prix_crypto &amp; live_metrics</text>
+
+    <rect x="64" y="232" width="1152" height="68" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="82" y="258" font-size="14" font-weight="bold" fill="#D97706">fred_producer</text>
+    <text x="82" y="280" font-size="12" fill="#64748B">(toutes les 3600 s)</text>
+    <text x="270" y="258" font-size="14" font-weight="bold" fill="#0F172A">annonces</text>
+    <text x="270" y="280" font-size="12" fill="#475569">1 partition · clé = type:date</text>
+    <text x="530" y="258" font-size="13" fill="#334155">JSON événement macro US<tspan x="530" dy="19">(event_type, event_date, t0_utc)</tspan></text>
+    <text x="880" y="258" font-size="13" fill="#334155">Bus Kafka + écriture directe<tspan x="880" dy="19">MongoDB macro_events &amp; macro_daily</tspan></text>
+
+    <rect x="64" y="300" width="1152" height="68" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="82" y="326" font-size="14" font-weight="bold" fill="#059669">gdelt_producer</text>
+    <text x="82" y="348" font-size="12" fill="#64748B">(toutes les 900 s)</text>
+    <text x="270" y="326" font-size="14" font-weight="bold" fill="#0F172A">news</text>
+    <text x="270" y="348" font-size="12" fill="#475569">1 partition · clé = query_group</text>
+    <text x="530" y="326" font-size="13" fill="#334155">JSON agrégat presse 15 min<tspan x="530" dy="19">(article_count, avg_tone, timestamp)</tspan></text>
+    <text x="880" y="326" font-size="13" fill="#334155">Bus Kafka + FinBERT → écriture<tspan x="880" dy="19">directe MongoDB news_timeline/articles</tspan></text>
+  </g>
+
+  <g id="kafka-bottom-split" data-pptx-bounds="64 388 1152 264">
+    <rect x="64" y="388" width="590" height="264" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="84" y="418" font-size="15" font-weight="bold" fill="#1E3A8A">Exemple exact d'une bougie 1 min dans le topic price</text>
+    <text x="84" y="446" font-size="12" fill="#334155" font-family="Consolas, monospace">{"symbol": "BTCUSDT", "interval": "1m",<tspan x="84" dy="19"> "open_time": 1733170800000, "close_time": 1733170859999,</tspan><tspan x="84" dy="19"> "open": 59480.1, "high": 59510.0, "low": 59472.5,</tspan><tspan x="84" dy="19"> "close": 59493.98, "volume": 12.45, "trades": 418}</tspan></text>
+    <text x="84" y="544" font-size="13" font-weight="bold" fill="#0F172A">Pourquoi la clé = symbol ?</text>
+    <text x="84" y="566" font-size="13" fill="#334155">Toutes les bougies BTCUSDT partent dans la même partition,<tspan x="84" dy="19">garantissant un ordre chronologique strict avant Spark (acks=all).</tspan></text>
+    <text x="84" y="618" font-size="12" fill="#64748B">Le rattrapage (catch_up.py) réinjecte aussi dans ce topic les archives CSV manquées.</text>
+
+    <rect x="674" y="388" width="542" height="264" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+    <text x="696" y="418" font-size="15" font-weight="bold" fill="#0F766E">Précision clé : 1 seul Consumer Spark Streaming</text>
+    <text x="696" y="448" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Seul le topic price</tspan> possède un consumer Spark continu<tspan x="696" dy="21">  (consumer_price.py) avec micro-lots de 10 secondes</tspan><tspan x="696" dy="21">  (max 2 000 msgs) et reprise exacte via /checkpoints/price.</tspan></text>
+    <text x="696" y="528" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Pourquoi pas 3 consumers Spark ?</tspan> Les flux annonces (1 h)<tspan x="696" dy="21">  et news (15 min) sont peu fréquents : leurs producers</tspan><tspan x="696" dy="21">  écrivent directement en MongoDB tout en gardant les</tspan><tspan x="696" dy="21">  topics Kafka actifs et exploitables à tout moment.</tspan></text>
+    <text x="696" y="628" font-size="13" font-weight="bold" fill="#1E3A8A">Kafka = file tampon 7 j · Spark archive ensuite vers HDFS.</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 2.3 Ingestion Kafka</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">08 / 18</text>
+  </g>
+</svg>

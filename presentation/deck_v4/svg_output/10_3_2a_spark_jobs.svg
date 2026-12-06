@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">3. ANALYSE DES DONNÉES (SPARK &amp; MONGODB)</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">3.2 Traitements Spark : Streaming et Rôle de Chaque Job Batch</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Détail complet Entrée → Calcul → Sortie du consumer temps réel et des 6 jobs Apache Spark Batch (+ étude 1s).</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="spark-jobs-table" data-pptx-bounds="64 126 1152 528">
+    <rect x="64" y="126" width="1152" height="38" fill="#1E3A8A"/>
+    <text x="80" y="150" font-size="13" font-weight="bold" fill="#FFFFFF">Job / Service Spark</text>
+    <text x="274" y="150" font-size="13" font-weight="bold" fill="#FFFFFF">Entrée lue</text>
+    <text x="488" y="150" font-size="13" font-weight="bold" fill="#FFFFFF">Transformations &amp; calculs effectués</text>
+    <text x="920" y="150" font-size="13" font-weight="bold" fill="#FFFFFF">Sortie écrite</text>
+
+    <rect x="64" y="164" width="1152" height="68" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="80" y="192" font-size="13" font-weight="bold" fill="#1E3A8A">consumer_price<tspan x="80" dy="18" font-size="11" fill="#2563EB">(Streaming 10s)</tspan></text>
+    <text x="274" y="192" font-size="13" fill="#334155">Kafka topic price<tspan x="274" dy="18" font-size="11">(+ baseline_zscore)</tspan></text>
+    <text x="488" y="192" font-size="13" fill="#0F172A">Déduplique, calcule ret_1m &amp; range_pct, puis<tspan x="488" dy="18">z-score 30 min (high si z ≥ 2, extreme si z ≥ 3)</tspan></text>
+    <text x="920" y="192" font-size="13" font-weight="bold" fill="#047857">Mongo prix_crypto<tspan x="920" dy="18">&amp; live_metrics</tspan></text>
+
+    <rect x="64" y="232" width="1152" height="66" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="80" y="260" font-size="13" font-weight="bold" fill="#0F172A">1. batch-archive<tspan x="80" dy="18" font-size="11" fill="#64748B">(archive_job.py)</tspan></text>
+    <text x="274" y="260" font-size="13" fill="#334155">Mongo prix_crypto</text>
+    <text x="488" y="260" font-size="13" fill="#334155">Nettoie, trie par (symbol, open_time) et archive<tspan x="488" dy="18">par partitions journalières (date=YYYY-MM-DD)</tspan></text>
+    <text x="920" y="260" font-size="13" fill="#1E3A8A" font-weight="bold">HDFS Silver Parquet<tspan x="920" dy="18" font-weight="normal">/silver/klines_1m</tspan></text>
+
+    <rect x="64" y="298" width="1152" height="66" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="80" y="326" font-size="13" font-weight="bold" fill="#0F172A">2. batch-baseline<tspan x="80" dy="18" font-size="11" fill="#64748B">(baseline_job.py)</tspan></text>
+    <text x="274" y="326" font-size="13" fill="#334155">HDFS klines_1m</text>
+    <text x="488" y="326" font-size="13" fill="#334155">Médiane &amp; MAD robustes des fenêtres 30 min par<tspan x="488" dy="18">(symbol, heure UTC) sur les 30 derniers jours</tspan></text>
+    <text x="920" y="326" font-size="13" fill="#047857" font-weight="bold">Mongo baseline_zscore<tspan x="920" dy="18" font-weight="normal">(72 documents normaux)</tspan></text>
+
+    <rect x="64" y="364" width="1152" height="62" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="80" y="392" font-size="13" font-weight="bold" fill="#0F172A">3. batch-metrics<tspan x="80" dy="18" font-size="11" fill="#64748B">(metrics_job.py)</tspan></text>
+    <text x="274" y="392" font-size="13" fill="#334155">HDFS klines_1m</text>
+    <text x="488" y="392" font-size="13" fill="#334155">Rejoue exactement la logique z-score 30 min sur<tspan x="488" dy="18">les périodes passées (après coupure ou backfill)</tspan></text>
+    <text x="920" y="392" font-size="13" fill="#047857" font-weight="bold">Mongo live_metrics<tspan x="920" dy="18" font-weight="normal">(rattrapage alertes)</tspan></text>
+
+    <rect x="64" y="426" width="1152" height="66" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="80" y="454" font-size="13" font-weight="bold" fill="#0F172A">4. batch-resample<tspan x="80" dy="18" font-size="11" fill="#64748B">(silver_resample_job)</tspan></text>
+    <text x="274" y="454" font-size="13" fill="#334155">HDFS klines_1m<tspan x="274" dy="18">+ Mongo news/macro</tspan></text>
+    <text x="488" y="454" font-size="13" fill="#334155">Agrège 1m → 1h (217k) &amp; 1d (9k) avec volatilité<tspan x="488" dy="18">réalisée + copie macro &amp; news propres vers HDFS</tspan></text>
+    <text x="920" y="454" font-size="13" fill="#1E3A8A" font-weight="bold">HDFS 1h/1d + Mongo<tspan x="920" dy="18" font-weight="normal">prix_crypto_1h / 1d</tspan></text>
+
+    <rect x="64" y="492" width="1152" height="66" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="80" y="520" font-size="13" font-weight="bold" fill="#0F172A">5. batch-regime<tspan x="80" dy="18" font-size="11" fill="#64748B">(regime_job.py)</tspan></text>
+    <text x="274" y="520" font-size="13" fill="#334155">HDFS klines_1d<tspan x="274" dy="18">+ macro_daily</tspan></text>
+    <text x="488" y="520" font-size="13" fill="#334155">SMA 50j/200j, décalage réel FRED (+1 j à +60 j),<tspan x="488" dy="18">régime Bull/Bear &amp; stats 30 j (±IC, n_indep_30d)</tspan></text>
+    <text x="920" y="520" font-size="13" fill="#047857" font-weight="bold">HDFS Gold + Mongo<tspan x="920" dy="18" font-weight="normal">market_regimes / odds</tspan></text>
+
+    <rect x="64" y="558" width="1152" height="72" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="80" y="586" font-size="13" font-weight="bold" fill="#0F172A">6. batch-event-study<tspan x="80" dy="18" font-size="11" fill="#64748B">(+ script Python Q1 1s)</tspan></text>
+    <text x="274" y="586" font-size="13" fill="#334155">HDFS 1m + macro<tspan x="274" dy="18">+ news (+ REST 1s)</tspan></text>
+    <text x="488" y="586" font-size="13" fill="#334155">Aligne autour de t = 0 : chocs Q3 par régime, Q2<tspan x="488" dy="18">presse par 15m, et corrélation Q1 (1m &amp; 1 seconde)</tspan></text>
+    <text x="920" y="586" font-size="13" fill="#047857" font-weight="bold">HDFS Gold + Mongo<tspan x="920" dy="18" font-weight="normal">event_studies &amp; _1s</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 3.2 Jobs Spark Streaming &amp; Batch</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">10 / 18</text>
+  </g>
+</svg>

@@ -1,0 +1,2 @@
+Question 3 (`Q2`) : **la presse anticipe-t-elle le marché ou réagit-elle après ?**
+À gauche, la volatilité prix (rouge) explose à `t = 0`, tandis que le volume d'articles GDELT (bleu) grimpe ensuite. À droite, la corrélation croisée est maximale à **`+60 minutes`** (`r = 0,11`, incluant ~15 min de délai d'indexation GDELT) : la presse commente le choc après le prix.

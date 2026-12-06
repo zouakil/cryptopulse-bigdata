@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">1. CONTEXTE GÉNÉRAL DU PROJET</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">1.1 Problématique : Crypto, Annonces Économiques et Presse</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Un marché continu 24h/24 (BTC, ETH, SOL) secoué par les chiffres américains et le cycle médiatique.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="prob-callout" data-pptx-bounds="64 130 1152 96">
+    <rect x="64" y="130" width="1152" height="96" fill="#F8FAFC"/>
+    <rect x="64" y="130" width="5" height="96" fill="#1E3A8A"/>
+    <text x="90" y="158" font-size="13" font-weight="bold" fill="#1E3A8A">PROBLÉMATIQUE CENTRALE</text>
+    <text x="90" y="186" font-size="16" fill="#0F172A">Dans un marché où les prix réagissent en quelques secondes aux annonces US et aux milliers de titres d'actualité,<tspan x="90" dy="24">comment mesurer qui déclenche les mouvements et anticiper les périodes de risque sans se tromper ni biaiser les données ?</tspan></text>
+  </g>
+
+  <g id="prob-col-1" data-pptx-bounds="64 256 374 390">
+    <text x="64" y="284" font-size="17" font-weight="bold" fill="#0F172A">1. Trois questions marché à trancher</text>
+    <line x1="64" y1="300" x2="416" y2="300" stroke="#2563EB" stroke-width="2"/>
+    <text x="64" y="334" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Impact macro (Q3) :</tspan> quel est l'effet réel<tspan x="64" dy="22">  d'une annonce CPI, FOMC ou emploi NFP</tspan><tspan x="64" dy="22">  sur les volumes et les prix ?</tspan></text>
+    <text x="64" y="424" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Vitesse de réaction (Q1) :</tspan> Bitcoin,<tspan x="64" dy="22">  Ethereum ou Solana bouge-t-il en</tspan><tspan x="64" dy="22">  premier ? (invisible en bougies 1 min)</tspan></text>
+    <text x="64" y="514" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Rôle de la presse (Q2) :</tspan> les articles<tspan x="64" dy="22">  annoncent-ils les chocs de prix ou ne font-</tspan><tspan x="64" dy="22">  ils que réagir après le marché ?</tspan></text>
+  </g>
+
+  <g id="prob-div-1" data-pptx-role="decoration" data-pptx-bounds="452 260 4 380">
+    <line x1="454" y1="262" x2="454" y2="634" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="prob-col-2" data-pptx-bounds="474 256 362 390">
+    <text x="474" y="284" font-size="17" font-weight="bold" fill="#0F172A">2. Pièges entre news et économie</text>
+    <line x1="474" y1="300" x2="816" y2="300" stroke="#D97706" stroke-width="2"/>
+    <text x="474" y="334" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Bruit dans les actualités :</tspan> un titre<tspan x="474" dy="22">  sur la ville "Solana Beach" pollue les</tspan><tspan x="474" dy="22">  statistiques si on filtre mal les noms.</tspan></text>
+    <text x="474" y="424" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Sentiment difficile à juger :</tspan> les tons<tspan x="474" dy="22">  génériques captent mal le sens financier</tspan><tspan x="474" dy="22">  d'une actualité crypto ou Fed.</tspan></text>
+    <text x="474" y="514" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Décalage des chiffres US :</tspan> l'inflation<tspan x="474" dy="22">  d'un mois sort semaines après ; mal</tspan><tspan x="474" dy="22">  alignée, l'IA triche avec le futur.</tspan></text>
+  </g>
+
+  <g id="prob-div-2" data-pptx-role="decoration" data-pptx-bounds="850 260 4 380">
+    <line x1="852" y1="262" x2="852" y2="634" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="prob-col-3" data-pptx-bounds="872 256 344 390">
+    <text x="872" y="284" font-size="17" font-weight="bold" fill="#0F172A">3. Défi technique et utilisateur</text>
+    <line x1="872" y1="300" x2="1214" y2="300" stroke="#DC2626" stroke-width="2"/>
+    <text x="872" y="334" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Volumes hétérogènes :</tspan> relier 9 ans<tspan x="872" dy="22">  de bougies (1m/1s) aux news et séries</tspan><tspan x="872" dy="22">  macro sans perdre de données à l'arrêt.</tspan></text>
+    <text x="872" y="424" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Limites prédictives :</tspan> un cours crypto<tspan x="872" dy="22">  est très aléatoire ; il faut savoir si l'IA</tspan><tspan x="872" dy="22">  bat une règle simple ou aide sur le risque.</tspan></text>
+    <text x="872" y="514" font-size="14" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Simplicité :</tspan> restituer des réponses<tspan x="872" dy="22">  claires sans jargon statistique complexe.</tspan></text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 1.1 Problématique</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">03 / 18</text>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">3. ANALYSE DES DONNÉES (SPARK &amp; MONGODB)</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">3.1 Unification des Produits et Élimination des Références</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Relier des sources hétérogènes sous une identité unique tout en rejetant les homonymes et faux positifs.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="unif-principle" data-pptx-bounds="64 132 1152 152">
+    <text x="64" y="162" font-size="18" font-weight="bold" fill="#1E3A8A">Principe général sur données multi-sources</text>
+    <text x="64" y="194" font-size="15" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Unifier les variantes :</tspan> regrouper des libellés différents d'un même produit (ex. "DELL XPS-9000" et "Dell XPS 9000 i7" → Dell XPS 9000).</text>
+    <text x="64" y="228" font-size="15" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Ne pas confondre deux références proches :</tspan> distinguer strictement <tspan font-weight="bold" fill="#0F172A">Dell XPS 9000</tspan> de <tspan font-weight="bold" fill="#0F172A">Dell XPS 2000</tspan> avant toute agrégation.</text>
+    <text x="64" y="262" font-size="15" fill="#334155">• <tspan font-weight="bold" fill="#0F172A">Éliminer les références parasites :</tspan> écarter accessoires, doublons ou mentions hors catalogue.</text>
+  </g>
+
+  <g id="unif-table" data-pptx-bounds="64 310 1152 332">
+    <text x="64" y="336" font-size="18" font-weight="bold" fill="#1E3A8A">Application directe dans CryptoPulse (cours Binance × presse GDELT)</text>
+
+    <rect x="64" y="356" width="1152" height="40" fill="#1E3A8A"/>
+    <text x="84" y="381" font-size="14" font-weight="bold" fill="#FFFFFF">Action appliquée</text>
+    <text x="320" y="381" font-size="14" font-weight="bold" fill="#FFFFFF">Entrées brutes observées</text>
+    <text x="760" y="381" font-size="14" font-weight="bold" fill="#FFFFFF">Décision du pipeline Spark</text>
+
+    <rect x="64" y="396" width="1152" height="76" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="84" y="430" font-size="15" font-weight="bold" fill="#059669">Unification canonique</text>
+    <text x="320" y="426" font-size="14" fill="#334155">"bitcoin", "BTC", "spot-bitcoin", "econ_bitcoin"<tspan x="320" dy="22">"ethereum", "ether" · "solana"</tspan></text>
+    <text x="760" y="430" font-size="14" font-weight="bold" fill="#0F172A">Regroupés vers BTCUSDT, ETHUSDT, SOLUSDT</text>
+
+    <rect x="64" y="472" width="1152" height="76" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="84" y="506" font-size="15" font-weight="bold" fill="#2563EB">Séparation stricte</text>
+    <text x="320" y="506" font-size="14" fill="#334155">Paires techniques BTCUSDT vs ETHUSDT vs SOLUSDT</text>
+    <text x="760" y="506" font-size="14" fill="#0F172A">Chaque actif garde sa propre série et son z-score</text>
+
+    <rect x="64" y="548" width="1152" height="84" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="84" y="582" font-size="15" font-weight="bold" fill="#DC2626">Élimination du bruit</text>
+    <text x="320" y="576" font-size="14" fill="#334155">Ville californienne "Solana Beach" · mots anglais<tspan x="320" dy="22">"together" / "whether" (piège "ether") · URLs &lt;PAGE_LINKS&gt;</tspan></text>
+    <text x="760" y="586" font-size="14" font-weight="bold" fill="#DC2626">Exclus avant calcul des scores FinBERT</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 3.1 Unification des produits</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">09 / 18</text>
+  </g>
+</svg>
