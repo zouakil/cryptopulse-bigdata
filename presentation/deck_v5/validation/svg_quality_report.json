@@ -1,0 +1,1357 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "97534c735e793060750336e30441bc17ad7680dad63cc0840ed26cbeddf4fb23",
+    "file_count": 20,
+    "files": [
+      {
+        "file": "01_couverture.svg",
+        "sha256": "32b0967c2ab4cedfbeed736087e4ff3d3044a57f13a957328ceba9f1e2f206d2"
+      },
+      {
+        "file": "02_sommaire.svg",
+        "sha256": "1df0d336d5b4ac7bb5598fb6860d3b679de63b9218bd320fa69d73c0a7d65119"
+      },
+      {
+        "file": "03_1_1_problematique.svg",
+        "sha256": "d62752720b41357e1f5f3abeea68b1b4ee5d7541dc776501db9e1db924782fa1"
+      },
+      {
+        "file": "04_1_2_solution_proposee.svg",
+        "sha256": "160d012a75be2fa456eae2114d38443497ea4c3c72f83683d5e62564da4eb364"
+      },
+      {
+        "file": "05_1_3_architecture_schema.svg",
+        "sha256": "1816a808ffb0f31ba802e897963c20dff4e773e63b41279cf5c7f30e05b656f5"
+      },
+      {
+        "file": "06_2_1_sources_outputs.svg",
+        "sha256": "cd87863264580bb1c93bc2f8ab7f707bd1fe0b92ffedbf7f4a89fec6963050d6"
+      },
+      {
+        "file": "07_2_2a_binance_brut_propre.svg",
+        "sha256": "3b328146e662de7f5fe1f30cc1cc2147910f956db573de524b42becf5653e509"
+      },
+      {
+        "file": "08_2_2b_fred_fomc_brut_propre.svg",
+        "sha256": "3be2b686579100bdf031b13e47d6880254bff3a207f22577c1245acf68e05e58"
+      },
+      {
+        "file": "09_2_2c_gdelt_brut_propre.svg",
+        "sha256": "91839ad2c4ad9efd7da9fc18d22f6615e937fc07128795059ce62516bbafe1ce"
+      },
+      {
+        "file": "10_2_3_ingestion_kafka.svg",
+        "sha256": "e85c11dff8eaa320f224f72f9471d121697ae211c5473f927632950a9738626a"
+      },
+      {
+        "file": "11_3_1_unification_crypto.svg",
+        "sha256": "71ff9524a53cc60f1406f932cb47d6e5a46ad382f28e6c045c589a6ea9ede59f"
+      },
+      {
+        "file": "12_3_2a_spark_jobs_simple.svg",
+        "sha256": "bad446ff91916097263e8a007e94e5c816d0c66b643fe5f1ac1210b8db43c112"
+      },
+      {
+        "file": "13_3_2b_ia_finbert_chronos.svg",
+        "sha256": "1153f7fe5c8f61f4f2cc73d6b590ec424f23a150d251e8945c8208525e4b35fa"
+      },
+      {
+        "file": "14_3_3_stockage_hdfs_mongo.svg",
+        "sha256": "9d52dcab765ce959d21b0837c96d584723ec1cc98a2608dde15c647da3375fc3"
+      },
+      {
+        "file": "15_4_orchestration_airflow.svg",
+        "sha256": "4fd1c93e8a6208c304eaf3689efe2e302af827df18eabfe3d949b778fe5b5d6a"
+      },
+      {
+        "file": "16_5_1_q3_impact_annonces.svg",
+        "sha256": "bfb800735ce6ab7b4facfcca00fcf5e29c4eccc331cfc77b61cab104bae5f83d"
+      },
+      {
+        "file": "17_5_2_q1_reaction_seconde.svg",
+        "sha256": "1897b3865462c46f45a0c28d9807adea1911dec5ee8bcef501f9a961a42f0557"
+      },
+      {
+        "file": "18_5_3_q2_presse_vs_prix.svg",
+        "sha256": "0a436f3096cf2d73c1ea46a643f826394fedf96348f94364cae7536ce45f3c54"
+      },
+      {
+        "file": "19_5_4_ia_risque_finbert.svg",
+        "sha256": "15fbd7c99b94ea5fbfd28c0bdbb8655169280c39ac412ae17023cc4ad2eda1ab"
+      },
+      {
+        "file": "20_5_5_interface_conclusion.svg",
+        "sha256": "74a90fb9777104c45a4d60d685a8522f6e55ca8e19a6104ee35145cb0576bb40"
+      }
+    ]
+  },
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "warnings": 0,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 0,
+      "issues": []
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {},
+    "fonts": {},
+    "sizes": {}
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 20,
+    "totals": {
+      "text_elements": 465,
+      "image_placements": 4,
+      "icons": 0,
+      "svg_geometry_elements": 217,
+      "preset_shapes": 0,
+      "page_frame_elements": 39,
+      "marker_uses": 14,
+      "inline_emphasis_runs": 59,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 4,
+      "icons": 0,
+      "presets": 0,
+      "charts": 0,
+      "tables": 0,
+      "formulas": 0,
+      "inline_emphasis_runs": 12,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": null,
+    "geometry_elements": {
+      "circle": 0,
+      "ellipse": 0,
+      "line": 78,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 139
+    },
+    "preset_names": {},
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 0
+    },
+    "image_page_max_frame_share_range": [
+      0.3593,
+      0.4839
+    ]
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_couverture.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\01_couverture.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 12,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 2,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 3
+      },
+      "passed": true,
+      "source_sha256": "32b0967c2ab4cedfbeed736087e4ff3d3044a57f13a957328ceba9f1e2f206d2"
+    },
+    {
+      "file": "02_sommaire.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\02_sommaire.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 25,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 25,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "1df0d336d5b4ac7bb5598fb6860d3b679de63b9218bd320fa69d73c0a7d65119"
+    },
+    {
+      "file": "03_1_1_problematique.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\03_1_1_problematique.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 19,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 9,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 3,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 19,
+        "tspan_elements": 27
+      },
+      "passed": true,
+      "source_sha256": "d62752720b41357e1f5f3abeea68b1b4ee5d7541dc776501db9e1db924782fa1"
+    },
+    {
+      "file": "04_1_2_solution_proposee.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\04_1_2_solution_proposee.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 26,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 3,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 6,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 2,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 26,
+        "tspan_elements": 24
+      },
+      "passed": true,
+      "source_sha256": "160d012a75be2fa456eae2114d38443497ea4c3c72f83683d5e62564da4eb364"
+    },
+    {
+      "file": "05_1_3_architecture_schema.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\05_1_3_architecture_schema.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 43,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 6,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 24,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 6,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 5,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 4
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 43,
+        "tspan_elements": 24
+      },
+      "passed": true,
+      "source_sha256": "1816a808ffb0f31ba802e897963c20dff4e773e63b41279cf5c7f30e05b656f5"
+    },
+    {
+      "file": "06_2_1_sources_outputs.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\06_2_1_sources_outputs.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 29,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 7,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 29,
+        "tspan_elements": 26
+      },
+      "passed": true,
+      "source_sha256": "cd87863264580bb1c93bc2f8ab7f707bd1fe0b92ffedbf7f4a89fec6963050d6"
+    },
+    {
+      "file": "07_2_2a_binance_brut_propre.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\07_2_2a_binance_brut_propre.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 30,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 6,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 3,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 2
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, monospace",
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 30,
+        "tspan_elements": 23
+      },
+      "passed": true,
+      "source_sha256": "3b328146e662de7f5fe1f30cc1cc2147910f956db573de524b42becf5653e509"
+    },
+    {
+      "file": "08_2_2b_fred_fomc_brut_propre.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\08_2_2b_fred_fomc_brut_propre.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 26,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 3,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 2
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, monospace",
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 26,
+        "tspan_elements": 19
+      },
+      "passed": true,
+      "source_sha256": "3be2b686579100bdf031b13e47d6880254bff3a207f22577c1245acf68e05e58"
+    },
+    {
+      "file": "09_2_2c_gdelt_brut_propre.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\09_2_2c_gdelt_brut_propre.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 26,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 3,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 2
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, monospace",
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 26,
+        "tspan_elements": 20
+      },
+      "passed": true,
+      "source_sha256": "91839ad2c4ad9efd7da9fc18d22f6615e937fc07128795059ce62516bbafe1ce"
+    },
+    {
+      "file": "10_2_3_ingestion_kafka.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\10_2_3_ingestion_kafka.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 37,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 2,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, monospace",
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 37,
+        "tspan_elements": 16
+      },
+      "passed": true,
+      "source_sha256": "e85c11dff8eaa320f224f72f9471d121697ae211c5473f927632950a9738626a"
+    },
+    {
+      "file": "11_3_1_unification_crypto.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\11_3_1_unification_crypto.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 21,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 6,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 21,
+        "tspan_elements": 4
+      },
+      "passed": true,
+      "source_sha256": "71ff9524a53cc60f1406f932cb47d6e5a46ad382f28e6c045c589a6ea9ede59f"
+    },
+    {
+      "file": "12_3_2a_spark_jobs_simple.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\12_3_2a_spark_jobs_simple.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 29,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 10,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 29,
+        "tspan_elements": 2
+      },
+      "passed": true,
+      "source_sha256": "bad446ff91916097263e8a007e94e5c816d0c66b643fe5f1ac1210b8db43c112"
+    },
+    {
+      "file": "13_3_2b_ia_finbert_chronos.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\13_3_2b_ia_finbert_chronos.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 27,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 10,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 6,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 27,
+        "tspan_elements": 20
+      },
+      "passed": true,
+      "source_sha256": "1153f7fe5c8f61f4f2cc73d6b590ec424f23a150d251e8945c8208525e4b35fa"
+    },
+    {
+      "file": "14_3_3_stockage_hdfs_mongo.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\14_3_3_stockage_hdfs_mongo.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 29,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 5,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 29,
+        "tspan_elements": 13
+      },
+      "passed": true,
+      "source_sha256": "9d52dcab765ce959d21b0837c96d584723ec1cc98a2608dde15c647da3375fc3"
+    },
+    {
+      "file": "15_4_orchestration_airflow.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\15_4_orchestration_airflow.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 24,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 7,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 10,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 6,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 5,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 4
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 24,
+        "tspan_elements": 27
+      },
+      "passed": true,
+      "source_sha256": "4fd1c93e8a6208c304eaf3689efe2e302af827df18eabfe3d949b778fe5b5d6a"
+    },
+    {
+      "file": "16_5_1_q3_impact_annonces.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\16_5_1_q3_impact_annonces.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 8,
+          "images": {
+            "placements": 1,
+            "files": [
+              "fig_v2_1_macro_volume.png"
+            ],
+            "max_frame_share": 0.4749
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 3,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 8,
+        "tspan_elements": 3
+      },
+      "passed": true,
+      "source_sha256": "bfb800735ce6ab7b4facfcca00fcf5e29c4eccc331cfc77b61cab104bae5f83d"
+    },
+    {
+      "file": "17_5_2_q1_reaction_seconde.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\17_5_2_q1_reaction_seconde.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 12,
+          "images": {
+            "placements": 1,
+            "files": [
+              "fig_v2_2_q1_1s.png"
+            ],
+            "max_frame_share": 0.3593
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 1,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 7
+      },
+      "passed": true,
+      "source_sha256": "1897b3865462c46f45a0c28d9807adea1911dec5ee8bcef501f9a961a42f0557"
+    },
+    {
+      "file": "18_5_3_q2_presse_vs_prix.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\18_5_3_q2_presse_vs_prix.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 8,
+          "images": {
+            "placements": 1,
+            "files": [
+              "fig_v2_3_q2_press.png"
+            ],
+            "max_frame_share": 0.4839
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 3,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 8,
+        "tspan_elements": 3
+      },
+      "passed": true,
+      "source_sha256": "0a436f3096cf2d73c1ea46a643f826394fedf96348f94364cae7536ce45f3c54"
+    },
+    {
+      "file": "19_5_4_ia_risque_finbert.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\19_5_4_ia_risque_finbert.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 13,
+          "images": {
+            "placements": 1,
+            "files": [
+              "fig_v2_4_ai_risk.png"
+            ],
+            "max_frame_share": 0.4723
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 4,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 6,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 4
+      },
+      "passed": true,
+      "source_sha256": "15fbd7c99b94ea5fbfd28c0bdbb8655169280c39ac412ae17023cc4ad2eda1ab"
+    },
+    {
+      "file": "20_5_5_interface_conclusion.svg",
+      "path": "C:\\Users\\zakar\\OneDrive\\Desktop\\CryptoPulse\\presentation\\deck_v5\\svg_output\\20_5_5_interface_conclusion.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 21,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 2,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Segoe UI, Arial, sans-serif"
+        ],
+        "text_elements": 21,
+        "tspan_elements": 6
+      },
+      "passed": true,
+      "source_sha256": "74a90fb9777104c45a4d60d685a8522f6e55ca8e19a6104ee35145cb0576bb40"
+    }
+  ]
+}

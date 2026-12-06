@@ -1,0 +1,3 @@
+Ce schéma résume le DAG Airflow `cryptopulse_medallion_pipeline` (`Collecte → Ingestion → Spark → MongoDB → Visualisation`), et la répartition claire entre **Docker** et **l'hôte Windows** :
+- Dans **Docker (`docker-compose.yml`)** tournent les briques cluster/infra : Zookeeper, Kafka (`:9092`), Kafka UI (`:8081`), MongoDB (`:27017`), HDFS Namenode/Datanode (`:9870`), le streaming continu `consumer-price`, les `6` conteneurs `batch-*` lancés à la demande, et le profil `airflow` (`:8080`).
+- Sur **l'hôte Python (`.venv`) + RTX 3070** tournent les `3` producers, `start.ps1` + `smart_sync.py` (qui orchestre exactement la même logique de rattrapage au démarrage), FinBERT/Chronos-2 sur CUDA et Streamlit (`:8501`).

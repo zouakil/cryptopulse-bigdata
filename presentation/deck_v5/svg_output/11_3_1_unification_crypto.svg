@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">3. ANALYSE DES DONNÉES (SPARK &amp; MONGODB)</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">3.1 Unification des Actifs Crypto et Élimination des Faux Positifs</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Comment relier les noms variés des actualités aux identifiants boursiers exacts sans polluer les calculs Spark.</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="unif-intro" data-pptx-bounds="64 132 1152 130">
+    <text x="64" y="160" font-size="18" font-weight="bold" fill="#1E3A8A">Pourquoi cette étape est indispensable avant les jointures Spark ?</text>
+    <text x="64" y="192" font-size="15" fill="#334155">• Sur Binance, les actifs ont des codes techniques stricts (BTCUSDT, ETHUSDT, SOLUSDT).</text>
+    <text x="64" y="224" font-size="15" fill="#334155">• Dans la presse GDELT, on trouve des dizaines de variantes ("Bitcoin", "spot-bitcoin", "Ether", "Solana") mais aussi des pièges lexicaux.</text>
+    <text x="64" y="254" font-size="14" fill="#64748B">Principe : regrouper les variantes d'un même actif, séparer strictement deux actifs voisins et éliminer tout faux positif.</text>
+  </g>
+
+  <g id="unif-table" data-pptx-bounds="64 290 1152 350">
+    <rect x="64" y="290" width="1152" height="42" fill="#1E3A8A"/>
+    <text x="84" y="317" font-size="14" font-weight="bold" fill="#FFFFFF">Règle appliquée</text>
+    <text x="330" y="317" font-size="14" font-weight="bold" fill="#FFFFFF">Exemples bruts rencontrés</text>
+    <text x="770" y="317" font-size="14" font-weight="bold" fill="#FFFFFF">Résultat dans le pipeline</text>
+
+    <rect x="64" y="332" width="1152" height="96" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="84" y="372" font-size="15" font-weight="bold" fill="#059669">1. Unification canonique</text>
+    <text x="330" y="366" font-size="14" fill="#334155">"bitcoin", "BTC", "spot-bitcoin", "econ_bitcoin"<tspan x="330" dy="22">"ethereum", "ether", "spot-ether" · "solana"</tspan></text>
+    <text x="770" y="372" font-size="14" font-weight="bold" fill="#0F172A">Convertis en BTCUSDT, ETHUSDT, SOLUSDT</text>
+
+    <rect x="64" y="428" width="1152" height="96" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="84" y="468" font-size="15" font-weight="bold" fill="#2563EB">2. Séparation stricte</text>
+    <text x="330" y="462" font-size="14" fill="#334155">BTCUSDT vs ETHUSDT vs SOLUSDT (ou actifs voisins)<tspan x="330" dy="22">et annonces économiques US (macro vs crypto)</tspan></text>
+    <text x="770" y="468" font-size="14" fill="#0F172A">Séries, scores FinBERT et z-scores isolés par actif</text>
+
+    <rect x="64" y="524" width="1152" height="106" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="84" y="566" font-size="15" font-weight="bold" fill="#DC2626">3. Élimination du bruit</text>
+    <text x="330" y="558" font-size="14" fill="#334155">• Ville californienne "Solana Beach" (lookahead négatif)<tspan x="330" dy="22">• Mots anglais "together" / "whether" (faux "ether")</tspan><tspan x="330" dy="22">• Liens &lt;PAGE_LINKS&gt; &amp; cryptos hors périmètre</tspan></text>
+    <text x="770" y="568" font-size="14" font-weight="bold" fill="#DC2626">Exclus avant agrégation &amp; calcul IA</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 3.1 Unification des actifs</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">11 / 20</text>
+  </g>
+</svg>

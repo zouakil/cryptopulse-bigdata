@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="fr" data-pptx-page-role="content" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-b7" viewBox="0 0 10 8" refX="8" refY="4" markerWidth="8" markerHeight="6" orient="auto">
+      <polygon points="0,0 10,4 0,8" fill="#1E3A8A"/>
+    </marker>
+  </defs>
+
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="chrome-header" data-pptx-role="header" data-pptx-bounds="0 0 1280 108">
+    <rect x="0" y="0" width="1280" height="6" fill="#1E3A8A"/>
+    <text x="64" y="36" font-size="12" font-weight="bold" fill="#1E3A8A">2. COLLECTE &amp; PRÉPARATION (SOURCE 1 / 3)</text>
+    <text x="64" y="70" font-size="28" font-weight="bold" fill="#0F172A">2.2 Source Binance (Prix Crypto) : De la Donnée Brute au Propre</text>
+    <text x="64" y="94" font-size="14" fill="#64748B">Comment les flux WebSocket 2s et CSV historiques deviennent des bougies 1m propres (schéma product_id / price / date_price).</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#E2E8F0"/>
+  </g>
+
+  <g id="bin-col-raw" data-pptx-bounds="64 130 356 420">
+    <rect x="64" y="130" width="356" height="420" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="84" y="162" font-size="16" font-weight="bold" fill="#DC2626">1. Donnée Brute Reçue</text>
+    <line x1="84" y1="176" x2="400" y2="176" stroke="#CBD5E1"/>
+    <text x="84" y="206" font-size="14" font-weight="bold" fill="#0F172A">WebSocket Binance (~2s) :</text>
+    <text x="84" y="230" font-size="13" fill="#334155">• Envoie des mises à jour continues<tspan x="84" dy="19">  tant que la bougie est ouverte.</tspan><tspan x="84" dy="21">• Nombres envoyés en texte ("59480.10")</tspan><tspan x="84" dy="19">  et dates en millisecondes epoch.</tspan></text>
+
+    <rect x="84" y="316" width="316" height="106" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="98" y="340" font-size="12" fill="#334155" font-family="Consolas, monospace">{"e": "kline", "k": {<tspan x="98" dy="18">  "s": "BTCUSDT", "x": false,</tspan><tspan x="98" dy="18">  "t": 1733170800000,</tspan><tspan x="98" dy="18">  "o": "59480.10", "c": "59493.98" }}</tspan></text>
+
+    <text x="84" y="454" font-size="14" font-weight="bold" fill="#0F172A">Archives CSV (data.binance.vision) :</text>
+    <text x="84" y="478" font-size="13" fill="#334155">• 12 colonnes sans en-tête + trous si le<tspan x="84" dy="19">  PC était éteint pendant plusieurs heures.</tspan></text>
+  </g>
+
+  <g id="bin-col-steps" data-pptx-bounds="452 130 376 420">
+    <rect x="452" y="130" width="376" height="420" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+    <text x="472" y="162" font-size="16" font-weight="bold" fill="#1E3A8A">2. Étapes de Transformation</text>
+    <line x1="472" y1="176" x2="808" y2="176" stroke="#CBD5E1"/>
+
+    <text x="472" y="210" font-size="14" font-weight="bold" fill="#2563EB">Étape 1 — Nettoyage &amp; filtrage</text>
+    <text x="472" y="234" font-size="13" fill="#334155">• Ignorer tant que k["x"] == False (garder<tspan x="472" dy="19">  1 seule bougie fermée / min / crypto).</tspan><tspan x="472" dy="20">• Rejeter tout prix invalide (open ≤ 0).</tspan></text>
+
+    <text x="472" y="308" font-size="14" font-weight="bold" fill="#2563EB">Étape 2 — Normalisation &amp; types</text>
+    <text x="472" y="332" font-size="13" fill="#334155">• Convertir les chaînes OHLCV en float64.<tspan x="472" dy="19">• Transformer epoch ms → date UTC ISO.</tspan><tspan x="472" dy="20">• Calculer ret_1m et range_pct (Spark).</tspan></text>
+
+    <text x="472" y="408" font-size="14" font-weight="bold" fill="#2563EB">Étape 3 — Trous &amp; dédoublonnage</text>
+    <text x="472" y="432" font-size="13" fill="#334155">• catch_up.py comble les coupures via<tspan x="472" dy="19">  archives CSV ou API REST (/klines).</tspan><tspan x="472" dy="20">• Upsert unique sur (symbol, open_time)</tspan><tspan x="472" dy="19">  + dropDuplicates Spark (zéro doublon).</tspan></text>
+  </g>
+
+  <g id="bin-col-clean" data-pptx-bounds="860 130 356 420">
+    <rect x="860" y="130" width="356" height="420" rx="6" fill="#F8FAFC" stroke="#059669" stroke-width="1.5"/>
+    <text x="880" y="162" font-size="16" font-weight="bold" fill="#047857">3. Sortie Propre &amp; Stockage</text>
+    <line x1="880" y1="176" x2="1196" y2="176" stroke="#CBD5E1"/>
+
+    <text x="880" y="206" font-size="14" font-weight="bold" fill="#0F172A">Schéma normalisé exploitable :</text>
+    <text x="880" y="232" font-size="13" fill="#334155">• <tspan font-weight="bold" fill="#1E3A8A" font-family="Consolas, monospace">product_id</tspan> : "BTCUSDT"</text>
+    <text x="880" y="254" font-size="13" fill="#334155">• <tspan font-weight="bold" fill="#1E3A8A" font-family="Consolas, monospace">price</tspan> : 59493.98 (float64)</text>
+    <text x="880" y="276" font-size="13" fill="#334155">• <tspan font-weight="bold" fill="#1E3A8A" font-family="Consolas, monospace">date_price</tspan> : "2026-12-02T20:21Z"</text>
+
+    <rect x="880" y="314" width="316" height="106" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="894" y="338" font-size="12" fill="#0F172A" font-family="Consolas, monospace">{"product_id": "BTCUSDT",<tspan x="894" dy="18"> "price": 59493.98, "volume": 12.45,</tspan><tspan x="894" dy="18"> "date_price": "2026-12-02T20:21Z",</tspan><tspan x="894" dy="18"> "ret_1m": 0.00023, "trades": 418}</tspan></text>
+
+    <text x="880" y="454" font-size="14" font-weight="bold" fill="#047857">Destinations :</text>
+    <text x="880" y="478" font-size="13" fill="#334155">→ Topic Kafka <tspan font-weight="bold" fill="#0F172A">price</tspan> (live 1m)</text>
+    <text x="880" y="498" font-size="13" fill="#334155">→ MongoDB <tspan font-weight="bold" fill="#0F172A">prix_crypto</tspan> (13,07 M docs)</text>
+    <text x="880" y="518" font-size="13" fill="#334155">→ HDFS Parquet <tspan font-weight="bold" fill="#0F172A">/silver/klines_1m</tspan></text>
+  </g>
+
+  <g id="bin-arrows" data-pptx-role="decoration" data-pptx-bounds="420 330 440 16" stroke="#1E3A8A" stroke-width="2.2">
+    <line x1="420" y1="338" x2="446" y2="338" marker-end="url(#arrow-b7)"/>
+    <line x1="828" y1="338" x2="854" y2="338" marker-end="url(#arrow-b7)"/>
+  </g>
+
+  <g id="bin-footer-note" data-pptx-bounds="64 568 1152 82">
+    <rect x="64" y="568" width="1152" height="78" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="86" y="598" font-size="14" font-weight="bold" fill="#1E3A8A">Cas particulier résolution 1 seconde (Q1) :</text>
+    <text x="86" y="624" font-size="14" fill="#334155">Pour les 245 chocs économiques US, q1_subsecond_job interroge REST /api/v3/klines?interval=1s, convertit chaque bougie en secondes UTC et calcule le décalage à t = 0 s.</text>
+  </g>
+
+  <g id="chrome-footer" data-pptx-role="footer" data-pptx-bounds="64 676 1152 34">
+    <line x1="64" y1="678" x2="1216" y2="678" stroke="#E2E8F0"/>
+    <text x="64" y="700" font-size="12" fill="#64748B">CryptoPulse · 2.2 Préparation Binance (Brut → Propre)</text>
+    <text x="1216" y="700" text-anchor="end" font-size="12" fill="#64748B">07 / 20</text>
+  </g>
+</svg>

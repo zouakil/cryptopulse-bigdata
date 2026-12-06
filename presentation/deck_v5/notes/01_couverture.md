@@ -1,0 +1,2 @@
+Bonjour à tous. Je vous présente **CryptoPulse**, un projet Big Data complet qui collecte, stocke et croise les cours crypto seconde/minute, les annonces économiques américaines et la presse financière mondiale.
+L'objectif est double : répondre de manière rigoureuse à des questions concrètes sur le marché (`245` chocs à la seconde, `157 416` titres notés par FinBERT, `700` jours évalués sans fuite), tout en maîtrisant une véritable chaîne d'ingénierie Big Data (Kafka, Spark Streaming & Batch, HDFS Parquet, MongoDB et Airflow).
