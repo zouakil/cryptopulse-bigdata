@@ -1,2 +1,0 @@
-Pour répondre à ces trois enjeux, CryptoPulse croise les données à trois échelles (`1s`, `1m`, `15m`), filtre les faux noms avant de scorer les `157 416` titres avec **FinBERT GPU**, et recale les `18` séries macro **FRED** à leur date légale de sortie.
-Le tableau de droite résume à quoi sert chaque source : **Binance** fournit l'historique 2017–2026 et la résolution `1s`/`1m` (`Q1`/`Q3`), **FRED + calendrier FOMC** calent l'instant exact `t = 0` (`533` chocs US), et **GDELT + FinBERT** fournissent le signal presse (`Q2` et prévision du risque).

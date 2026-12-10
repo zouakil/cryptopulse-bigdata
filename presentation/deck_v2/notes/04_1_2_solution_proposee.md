@@ -1,3 +1,0 @@
-Pour répondre à ce problème, nous avons construit une architecture Bronze → Silver → Gold qui synchronise automatiquement tout retard au démarrage avant d'ouvrir l'interface.
-Toutes les séries économiques FRED sont décalées à leur vraie date de publication afin de ne jamais tricher avec le futur, et un modèle unique (`Chronos-2 LoRA`) évalue les fourchettes de prix face à une règle simple de référence.
-Les données proviennent de Binance pour les cours depuis août 2017 (`13,07 M` de bougies 1m), de la FRED et du calendrier officiel de la Fed pour `533` annonces américaines, et de GDELT combiné à FinBERT pour `157 416` titres de presse notés localement.

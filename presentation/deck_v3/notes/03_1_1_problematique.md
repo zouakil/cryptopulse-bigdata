@@ -1,5 +1,0 @@
-Le point de départ du projet part d'une question très concrète sur les crypto-monnaies : Bitcoin, Ethereum et Solana cotent 24h/24 et subissent des mouvements brutaux lors des annonces américaines (inflation CPI, taux de la Fed FOMC, emploi NFP) et des vagues d'articles de presse.
-Nous devions donc résoudre trois enjeux imbriqués :
-1. D'abord, répondre à **trois questions précises** : quelle est l'ampleur réelle d'un choc économique (`Q3`) ? Laquelle de BTC, ETH ou SOL réagit avant les autres (`Q1`, invisible avec des bougies d'une minute) ? Et la presse devance-t-elle le prix ou ne fait-elle que suivre après coup (`Q2`) ?
-2. Ensuite, éviter les **pièges entre presse et économie** : un titre sur la ville *"Solana Beach"* ne doit pas compter pour Solana, le ton générique ne suffit pas à comprendre un titre financier, et les chiffres d'inflation sortent avec retard (mal alignés, ils font voir le futur à l'IA).
-3. Enfin, relever le **défi Big Data et utilisateur** : relier `13 M+` de bougies sans trou malgré les arrêts, vérifier honnêtement si l'IA aide vraiment, et tout restituer sans jargon.

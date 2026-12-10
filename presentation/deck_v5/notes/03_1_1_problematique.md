@@ -1,5 +1,0 @@
-Le point de départ du projet part d'une question concrète : Bitcoin, Ethereum et Solana cotent 24h/24 et subissent des mouvements brutaux lors des annonces américaines (CPI, FOMC, NFP) et des vagues d'actualités.
-Trois défis expliquent l'intérêt d'une approche Big Data rigoureuse :
-1. Répondre à trois questions marché précises (`Q3` : ampleur des chocs macro ; `Q1` : quelle crypto réagit la première sous la seconde ; `Q2` : la presse anticipe-t-elle le marché ou ne fait-elle que suivre après coup ?).
-2. Éliminer les pièges entre actualités et économie : faux positifs lexicaux (ex. la ville *"Solana Beach"*), ton générique insuffisant pour la finance, et retard officiel de publication des séries macro (pour ne jamais lire le futur).
-3. Relier `13+ millions` de bougies sans perte malgré les arrêts machine, et restituer des résultats honnêtes sur ce que l'IA sait prédire ou non.

@@ -1,3 +1,0 @@
-Le stockage sépare clairement le calcul analytique massif du service interactif.
-MongoDB centralise `16` collections et `13,66` millions de documents répartis entre séries de prix live/historiques, articles notés et données macro, ainsi que les résultats agrégés Gold pour afficher l'interface en moins de 20 millisecondes.
-En parallèle, le lac HDFS conserve `3 395` fichiers Parquet sains (`906,6 Mo`) servant de base colonnaire compressée pour Spark et l'entraînement IA.

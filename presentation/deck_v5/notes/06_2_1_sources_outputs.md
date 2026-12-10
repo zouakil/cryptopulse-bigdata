@@ -1,5 +1,0 @@
-Voici précisément ce que renvoie chaque source et où elle est stockée dès l'arrivée :
-- **API Binance WS & REST :** à chaque bougie d'1 minute fermée (`k["x"] == True`), il sort un objet JSON avec `symbol`, `open_time`, `close_time`, OHLCV, `quote_volume` et `trades`, envoyé directement dans le topic Kafka `price`. Pour Q1, l'API REST renvoie aussi les bougies à `1 seconde`.
-- **API FRED + Web Scraping FOMC :** `fred_producer` interroge toutes les heures `18` séries (`date`, `value` + vraies dates de publication) et `BeautifulSoup4` parse `federalreserve.gov` pour convertir les communiqués FOMC (`14:00 NY`) en `t0_utc`. Les JSON bruts vont en Bronze HDFS, puis sur le topic `annonces` et dans MongoDB (`macro_events`, `macro_daily`).
-- **CSV Binance & TSV GDELT :** les archives ZIP mensuelles `data.binance.vision` (`12` colonnes) permettent de rejouer `13,07 M` bougies manquées dans Kafka ; les lots ZIP GDELT (27 colonnes TSV toutes les `15 min`) donnent URL, `V2Tone` et `<PAGE_TITLE>`, vers le topic `news` et MongoDB.
-- **Autres & FinBERT :** FinBERT ajoute sur chaque titre `finbert_pos/neg/neu`, `finbert_score` et `finbert_label` dans `news_articles`.

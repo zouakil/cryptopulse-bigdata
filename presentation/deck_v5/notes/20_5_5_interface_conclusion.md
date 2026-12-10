@@ -1,2 +1,0 @@
-Pour conclure, Streamlit (`:8501`) restitue tout cela sans jargon dans trois onglets (`Market Today`, `History & AI Forecast`, `Economy & News Impact`).
-Ce projet rassemble ainsi une vraie architecture Big Data maîtrisée (Kafka `3` topics, Spark Streaming + `6` jobs Batch, HDFS Parquet Médaillon, MongoDB `16` collections et Airflow) et apporte des réponses rigoureuses, sans biais et transparentes aux questions sur les marchés crypto, la macroéconomie et l'actualité. Merci de votre attention !

@@ -1,9 +1,50 @@
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
+venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local data lake, caches, models & runtime logs
 data/
 logs/
+checkpoints/
+models/
+hf_cache/
+.cache/
+*.log
+nohup.out
+
+# Airflow runtime artifacts
 airflow/logs/
 airflow/*.db
 airflow/*.pid
+airflow/*.log
+airflow/dags/__pycache__/
+
+# Slide decks (excluded from repo) & MS Office temp/lock files
+presentation/
+~$*
+*.pptx
+*.tmp
+*.bak
+
+# Notebooks, IDE & OS artifacts
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

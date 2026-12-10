@@ -1,2 +1,0 @@
-Question 2 (`Q1`) : **entre Bitcoin, Ethereum et Solana, quelle crypto réagit en premier ?**
-Les bougies d'une minute montrant `0 min` d'écart, `q1_subsecond_job` est descendu à la résolution **1 seconde** sur `245` annonces américaines. Le pic de corrélation tombe pile à **`0 seconde`** (`r = 0,64` BTC–ETH et `0,56` BTC–SOL) et s'annule dès ±1 s : les algorithmes d'arbitrage synchronisent les trois cryptos instantanément.

@@ -1,2 +1,0 @@
-Bonjour à tous. Je vous présente **CryptoPulse**, un projet Big Data qui cherche à comprendre concrètement comment les annonces économiques américaines et l'actualité financière mondiale font bouger Bitcoin, Ethereum et Solana.
-Pour y répondre sans biais, nous croisons `245` grands chocs économiques analysés à la seconde, `157 416` titres de presse notés par intelligence artificielle (FinBERT) et `700` jours d'évaluation de risque avec Chronos-2, sur une base de `13,66 millions` de documents.

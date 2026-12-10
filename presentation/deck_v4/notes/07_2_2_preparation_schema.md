@@ -1,2 +1,0 @@
-Avant l'analyse, la donnée brute passe par quatre étapes : nettoyage des lignes TSV GDELT incomplètes et rejet des URL `<PAGE_LINKS>`, déduplication garantie par index uniques MongoDB et Spark, comblement automatique des trous horaires après arrêt (`catch_up.py`), et normalisation en UTC avec décalage réel des séries FRED.
-Le schéma de droite montre les champs standardisés conservés (`product_id` mappé au symbole unifié `"BTCUSDT"`, `price` numérique et `date_price` en UTC ISO) enrichis par le volume et les scores.

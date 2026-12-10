@@ -1,4 +1,0 @@
-Avant toute jointure analytique dans Apache Spark, l'étape 3.1 unifie les identifiants entre la bourse (Binance) et le texte libre (presse GDELT / macro) selon trois règles strictes :
-1. **Unification canonique :** toutes les mentions textuelles équivalentes (`"bitcoin"`, `"BTC"`, `"spot-bitcoin"`, `"econ_bitcoin"`, `"ether"`, `"ethereum"`, `"solana"`) sont ramenées vers nos identifiants normalisés `BTCUSDT`, `ETHUSDT` et `SOLUSDT`.
-2. **Séparation stricte :** chaque actif reste rigoureusement isolé de ses voisins (`BTCUSDT` ≠ `ETHUSDT` ≠ `SOLUSDT`) et des annonces macroéconomiques américaines pour éviter tout mélange dans les séries temporelles et les z-scores.
-3. **Élimination du bruit :** des regex avec lookahead négatif rejettent des pièges réels comme la ville californienne `"Solana Beach"` ou les mots anglais contenant `"ether"` (`"together"`, `"whether"`), en plus des liens `<PAGE_LINKS>` et des cryptos hors périmètre.

@@ -1,2 +1,0 @@
-Passons aux réponses chiffrées à nos questions de recherche. Question 1 (`Q3`) : **quel est l'impact des annonces économiques américaines sur le marché ?**
-À gauche, dès `t = 0 min`, le volume médian de Bitcoin bondit verticalement face aux jours normaux en pointillés gris, puis redescend vers `×2` en ~15 minutes. À droite, l'inflation (`CPI`) multiplie le pic de volume par **15,4**, les taux (`FOMC`) par **11,7** et l'emploi (`NFP`) par **11,7** contre `×4,4` un jour normal — quel que soit le régime de marché.

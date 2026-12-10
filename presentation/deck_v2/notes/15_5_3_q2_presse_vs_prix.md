@@ -1,3 +1,0 @@
-Troisième question : **la presse financière anticipe-t-elle le marché ou réagit-elle après le prix ?**
-À gauche, autour des annonces américaines, la courbe **rouge** (volatilité du prix Bitcoin) pique instantanément à `t = 0`, alors que la courbe **bleue** (volume d'articles GDELT) ne décolle qu'après.
-À droite, la corrélation croisée décalée montre toutes les barres dominantes du côté positif, avec un maximum net à **`+60 minutes`** (`r = 0,11`). Même en tenant compte d'environ `15 minutes` de délai technique d'indexation du flux GDELT, la réponse est claire : la presse commente le mouvement après coup, elle ne le devance pas.

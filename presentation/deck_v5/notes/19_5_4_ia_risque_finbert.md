@@ -1,2 +1,0 @@
-Question 4 : **que prédit vraiment l'IA Chronos-2 (+ FinBERT) sur `700` jours jamais vus ?**
-À gauche, `76,0 %` des cours réels de Bitcoin (courbe verte) restent bien dans le couloir à `80 %` (`78,7 %` ETH, `75,6 %` SOL). À droite, l'IA anticipe **`13/14` semaines agitées sur Bitcoin** (`AUC = 0,72`) contre `2/14` avec une règle simple. En revanche, sur la direction exacte à `14` jours (`58 % ± 14 %`) ou l'erreur moyenne (`MAE`), elle ne bat pas le maintien du prix : son apport concret porte sur la gestion du risque.

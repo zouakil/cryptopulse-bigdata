@@ -1,4 +1,0 @@
-Pour répondre directement à ces trois défis, **CryptoPulse** combine une architecture Médaillon et trois choix ciblés :
-- Pour trancher `Q1`, `Q2` et `Q3`, la plateforme croise les données à la **seconde** autour des annonces, à la **minute** pour mesurer l'explosion des échanges, et par tranches de **15 minutes** face au flux mondial d'articles GDELT.
-- Pour nettoyer les actualités et l'économie, nous appliquons des filtres stricts contre les faux noms, nous faisons relire les `157 416` titres par **FinBERT** sur GPU, et nous décalons chaque série économique **FRED** à sa date légale de sortie.
-- Enfin, côté prévision, un modèle unique (**Chronos-2**) est testé face à une règle simple après synchronisation automatique au démarrage. Le tableau de droite montre exactement à quelle question sert chaque source : Binance (`Q1`/`Q3`), FRED & FOMC (`t = 0`), GDELT & FinBERT (`Q2` et signal de presse).

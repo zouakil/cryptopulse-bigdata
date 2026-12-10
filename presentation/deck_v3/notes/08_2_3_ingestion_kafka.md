@@ -1,3 +1,0 @@
-Apache Kafka joue le rôle de tampon de sécurité avec garantie de livraison (`acks=all`) : il sépare la collecte rapide du traitement.
-Les flux sont répartis dans trois topics : `price` (`3` partitions indexées par actif) pour les bougies, `news` (`1` partition) pour les articles de presse et `annonces` (`1` partition) pour le calendrier macroéconomique.
-Spark Streaming consomme en continu le topic `price` toutes les 10 secondes avec reprise sur incident vers MongoDB et archivage HDFS Parquet. À noter que `news` et `annonces` enregistrent également directement leurs lots vers MongoDB côté producteurs tout en restant ouverts à d'autres consommateurs Spark.
