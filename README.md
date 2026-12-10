@@ -17,20 +17,7 @@ Designed around a **Medallion Lakehouse** architecture (`Bronze → Silver → G
 
 ## Architecture Overview
 
-```text
-  Sources                 Ingestion (Host -> Kafka)          Processing & AI                     Storage & UI
-  ───────                 ─────────────────────────          ───────────────                     ────────────
-  Binance WS (1m) ──┐
-  Binance CSV/REST ─┼──▶ binance_producer / catch_up ──▶ Kafka `price` (3p) ──▶ Spark Streaming (consumer_price)
-                    │                                                                    │
-  FRED API (18 ser.)┼──▶ fred_producer (3600s) ────────▶ Kafka `annonces` (1p) ──────────┼──▶ MongoDB (:27017) ──▶ Streamlit (:8501)
-  Fed FOMC HTML ────┘                                                                    │           ▲
-                                                                                         ▼           │
-  GDELT 2.0 GKG ───────▶ gdelt_producer (900s) + GPU FinBERT ──▶ Kafka `news` (1p)    HDFS (:9870) ──┤
-                                                                                    Bronze/Silver/Gold
-                                                                                         │           ▲
-                                                        6 Spark Batch Jobs + Chronos-2 LoRA (GPU) ───┘
-```
+![CryptoPulse Architecture](docs/architecture.png)
 
 ### Hybrid Runtime Split
 - **Docker Compose Cluster** (`docker-compose.yml`): `zookeeper`, `kafka`, `kafka-ui`, `mongodb`, `namenode`, `datanode`, `consumer-price` (Spark 3.5.3 Structured Streaming), 6 on-demand `batch-*` Spark jobs (`--profile batch`), and optional `airflow` UI/scheduler (`--profile airflow`).
@@ -51,6 +38,8 @@ Designed around a **Medallion Lakehouse** architecture (`Bronze → Silver → G
 │   └── dags/cryptopulse_dag.py      # Airflow DAG `cryptopulse_medallion_pipeline` (every 6h)
 ├── docker/
 │   └── spark/Dockerfile             # Custom Spark 3.5.3 image with PyMongo & checkpoint directories
+├── docs/
+│   └── architecture.png             # End-to-end architecture diagram
 ├── scripts/
 │   └── start.ps1                    # One-command Windows startup, downtime catch-up, Spark & UI launcher
 └── src/
